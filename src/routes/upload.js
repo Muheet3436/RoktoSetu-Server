@@ -14,7 +14,9 @@ const upload = multer({
 });
 
 // POST /api/upload/image (multipart, field: image) -> ImgBB hosted URL. Key stays server-side.
-router.post("/upload/image", verifyToken, (req, res) => {
+// Public (no JWT) so registration avatar upload works before an account exists;
+// type/size limits still enforced by multer below.
+router.post("/upload/image", (req, res) => {
   upload.single("image")(req, res, async (err) => {
     if (err) return errorResponse(res, 400, err.message || "Image upload failed.");
     try {
