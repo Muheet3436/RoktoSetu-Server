@@ -1,8 +1,7 @@
-# Optional Render blueprint for the MentorLagbe Express API (this repo IS the server).
-# Apply it from the repo root, or set the same fields manually in the dashboard.
+# Optional Render blueprint for the RoktoSetu Express API (this repo IS the server).
 services:
   - type: web
-    name: mentorlagbe-server
+    name: rokto-setu-server
     runtime: node
     rootDir: .
     buildCommand: npm install
@@ -16,20 +15,18 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: DB_NAME
-        value: mentorlagbe
+        value: roktoSetu
       - key: BETTER_AUTH_SECRET
         sync: false
       - key: BETTER_AUTH_URL
         sync: false
       - key: STRIPE_SECRET_KEY
         sync: false
-      - key: STRIPE_TUTOR_PRICE_ID
-        sync: false
-      - key: STRIPE_STUDENT_PRICE_ID
-        sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
       - key: IMGBB_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
       - key: CLIENT_ORIGIN
         sync: false
