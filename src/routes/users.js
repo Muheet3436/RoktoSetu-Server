@@ -1,26 +1,27 @@
 const express = require("express");
 const db = require("../db");
-const { verifyToken, verifyStudent } = require("../middleware");
-const { isValidId, validText, errorResponse, ok, publicUser } = require("../utils");
+const { verifyToken, verifyAdmin, requireActive } = require("../middleware");
+const { isValidId, validText, errorResponse, ok, publicUser, publicDonor, BLOOD_GROUPS, parsePagination } = require("../utils");
 const { ObjectId } = require("mongodb");
 
 const router = express.Router();
-const FREE_BOOKMARK_LIMIT = 5;
 
-// Current trusted user profile
-router.get("/me", verifyToken, async (req, res) => {
-  ok(res, { user: publicUser(req.appUser) });
-});
+// Current user
+router.get("/me", verifyToken, async (req, res) => ok(res, { user: publicUser(req.appUser) }));
 
-// Update own profile (role/plan never accepted here)
-router.patch("/me", verifyToken, async (req, res) => {
+// Update own profile (email/role/status never accepted)
+router.patch("/me", verifyToken, requireActive, async (req, res) => {
   try {
     const fields = {};
-    for (const k of ["name", "phone", "bio", "image"]) {
+    for (const k of ["name", "image", "district", "upazila"]) {
       if (req.body[k] !== undefined) {
-        if (k !== "image" && !validText(req.body[k]) && req.body[k] !== "") return errorResponse(res, 400, `${k} cannot be empty.`);
+        if (k !== "image" && !validText(req.body[k])) return errorResponse(res, 400, `${k} cannot be empty.`);
         fields[k] = typeof req.body[k] === "string" ? req.body[k].trim() : "";
       }
+    }
+    if (req.body.bloodGroup !== undefined) {
+      if (!BLOOD_GROUPS.includes(req.body.bloodGroup)) return errorResponse(res, 400, "Invalid blood group.");
+      fields.bloodGroup = req.body.bloodGroup;
     }
     if (!Object.keys(fields).length) return errorResponse(res, 400, "No valid profile fields provided.");
     await db.updateUserEverywhere(req.appUser.email, fields);
@@ -29,53 +30,71 @@ router.patch("/me", verifyToken, async (req, res) => {
   } catch (e) { console.error(e); errorResponse(res, 500, "Failed to update profile."); }
 });
 
-// Google-first-time onboarding: an authenticated Google-only user whose role
-// is not yet confirmed picks Student or Tutor exactly once. Admin is never
-// assignable here, and confirmed users cannot use this to change roles.
-router.post("/me/onboarding", verifyToken, async (req, res) => {
+// Donor search — active donors only (any authenticated user)
+router.get("/donors/search", verifyToken, async (req, res) => {
   try {
-    const role = req.body?.role;
-    if (!["student", "tutor"].includes(role)) return errorResponse(res, 400, "Role must be student or tutor.");
-    const fresh = await db.users.findOne({ email: req.appUser.email });
-    if (fresh?.roleConfirmed !== false) return errorResponse(res, 409, "Your account role is already confirmed.");
-    await db.updateUserEverywhere(req.appUser.email, { role });
-    await db.users.updateOne({ email: req.appUser.email }, { $set: { roleConfirmed: true, updatedAt: new Date() } });
-    const user = await db.users.findOne({ email: req.appUser.email });
-    ok(res, { message: "Welcome to MentorLagbe.", user: publicUser(user) });
-  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to confirm your role."); }
+    const q = {};
+    if (req.query.bloodGroup) {
+      if (!BLOOD_GROUPS.includes(req.query.bloodGroup)) return errorResponse(res, 400, "Invalid blood group.");
+      q.bloodGroup = req.query.bloodGroup;
+    }
+    if (req.query.district) q.district = req.query.district;
+    if (req.query.upazila) q.upazila = req.query.upazila;
+    const donors = await db.users.find({ ...q, role: "donor", status: { $ne: "blocked" }, isDisabled: { $ne: true } })
+      .project({ password: 0, accounts: 0 }).sort({ name: 1 }).limit(100).toArray();
+    ok(res, { donors: donors.map(publicDonor), total: donors.length });
+  } catch (e) { console.error(e); errorResponse(res, 500, "Donor search failed."); }
 });
 
-// Bookmarks (stored on users doc; no separate collection)
-router.post("/bookmarks", verifyStudent, async (req, res) => {
+// ---- Admin: user management ----
+router.get("/admin/users", verifyAdmin, async (req, res) => {
   try {
-    const { tuitionId } = req.body;
-    if (!isValidId(tuitionId)) return errorResponse(res, 400, "Valid tuition ID is required.");
-    const tuition = await db.tuitions.findOne({ _id: new ObjectId(tuitionId), approvalStatus: "approved", isActive: true });
-    if (!tuition) return errorResponse(res, 404, "Tuition not found.");
-    const current = req.appUser.bookmarkedTuitionIds || [];
-    if (current.includes(tuitionId)) return errorResponse(res, 409, "Tuition already bookmarked.");
-    if (req.appUser.plan !== "pro" && current.length >= FREE_BOOKMARK_LIMIT)
-      return errorResponse(res, 403, "Free students can bookmark up to 5 tuitions. Upgrade to Pro for unlimited bookmarks.");
-    await db.users.updateOne({ email: req.appUser.email }, { $addToSet: { bookmarkedTuitionIds: tuitionId }, $set: { updatedAt: new Date() } });
-    ok(res, { message: "Tuition bookmarked.", bookmarkedTuitionIds: [...current, tuitionId] }, 201);
-  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to bookmark tuition."); }
+    const { page, limit, skip } = parsePagination(req.query);
+    const filter = {};
+    if (req.query.role) filter.role = req.query.role;
+    if (req.query.status) filter.status = req.query.status;
+    const [total, users] = await Promise.all([
+      db.users.countDocuments(filter),
+      db.users.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    ]);
+    ok(res, { users: users.map(publicUser), total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
+  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to fetch users."); }
 });
 
-router.delete("/bookmarks/:tuitionId", verifyStudent, async (req, res) => {
+async function adminUserAction(req, res, apply) {
   try {
-    if (!isValidId(req.params.tuitionId)) return errorResponse(res, 400, "Invalid tuition ID.");
-    await db.users.updateOne({ email: req.appUser.email }, { $pull: { bookmarkedTuitionIds: req.params.tuitionId }, $set: { updatedAt: new Date() } });
-    const fresh = await db.users.findOne({ email: req.appUser.email });
-    ok(res, { message: "Bookmark removed.", bookmarkedTuitionIds: fresh?.bookmarkedTuitionIds || [] });
-  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to remove bookmark."); }
-});
+    if (!isValidId(req.params.id)) return errorResponse(res, 400, "Invalid user ID.");
+    const target = await db.users.findOne({ _id: new ObjectId(req.params.id) });
+    if (!target) return errorResponse(res, 404, "User not found.");
+    if (target.email === req.appUser.email) return errorResponse(res, 400, "You cannot perform this action on your own account.");
+    const fields = apply(target);
+    if (fields.error) return errorResponse(res, 400, fields.error);
+    await db.updateUserEverywhere(target.email, fields);
+    const fresh = await db.users.findOne({ _id: target._id });
+    ok(res, { message: "User updated successfully.", user: publicUser(fresh) });
+  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to update user."); }
+}
 
-router.get("/bookmarks/mine", verifyStudent, async (req, res) => {
+router.post("/admin/users/:id/block", verifyAdmin, (req, res) => adminUserAction(req, res, () => ({ status: "blocked", isDisabled: true })));
+router.post("/admin/users/:id/unblock", verifyAdmin, (req, res) => adminUserAction(req, res, () => ({ status: "active", isDisabled: false })));
+router.post("/admin/users/:id/promote", verifyAdmin, (req, res) => adminUserAction(req, res, (t) => {
+  const role = req.body?.role;
+  if (role === "volunteer" && t.role === "donor") return { role: "volunteer" };
+  if (role === "admin" && ["donor", "volunteer"].includes(t.role)) return { role: "admin" };
+  return { error: "Invalid role promotion. Donor can become volunteer; donor/volunteer can become admin." };
+}));
+
+// Public stats for homepage
+router.get("/public/stats", async (req, res) => {
   try {
-    const ids = (req.appUser.bookmarkedTuitionIds || []).filter(isValidId).map((id) => new ObjectId(id));
-    const tuitions = ids.length ? await db.tuitions.find({ _id: { $in: ids } }).sort({ createdAt: -1 }).toArray() : [];
-    ok(res, { tuitions, bookmarkedTuitionIds: req.appUser.bookmarkedTuitionIds || [] });
-  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to fetch bookmarks."); }
+    const [donors, requests, pending, fundingAgg] = await Promise.all([
+      db.users.countDocuments({ role: "donor", status: { $ne: "blocked" } }),
+      db.requests.countDocuments({}),
+      db.requests.countDocuments({ status: "pending" }),
+      db.funding.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]).toArray(),
+    ]);
+    ok(res, { stats: { totalDonors: donors, totalRequests: requests, pendingRequests: pending, totalFunding: fundingAgg[0]?.total || 0 } });
+  } catch (e) { console.error(e); errorResponse(res, 500, "Failed to fetch stats."); }
 });
 
 module.exports = router;
