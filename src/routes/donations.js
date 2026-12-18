@@ -101,7 +101,13 @@ router.get("/dashboard/stats", verifyToken, async (req, res) => {
       db.requests.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]).toArray(),
     ]);
     const mine = await db.requests.countDocuments({ requesterEmail: req.appUser.email });
-    ok(res, { stats: { totalDonors, totalRequests, totalFunding: fundingAgg[0]?.total || 0, pending, inprogress, done, canceled, myRequests: mine, byStatus } });
+    const myByStatusAgg = await db.requests.aggregate([
+      { $match: { requesterEmail: req.appUser.email } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]).toArray();
+    const myByStatus = { pending: 0, inprogress: 0, done: 0, canceled: 0 };
+    for (const row of myByStatusAgg) if (row._id in myByStatus) myByStatus[row._id] = row.count;
+    ok(res, { stats: { totalDonors, totalRequests, totalFunding: fundingAgg[0]?.total || 0, pending, inprogress, done, canceled, myRequests: mine, myByStatus, byStatus } });
   } catch (e) { console.error(e); errorResponse(res, 500, "Failed to fetch dashboard statistics."); }
 });
 
