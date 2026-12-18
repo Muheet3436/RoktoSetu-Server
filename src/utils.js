@@ -12,24 +12,26 @@ function parsePagination(query) {
   return { page, limit, skip: (page - 1) * limit };
 }
 
-// DTO for application user records (never expose BA internals/secrets).
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const DONATION_STATUSES = ["pending", "inprogress", "done", "canceled"];
+
 function publicUser(u) {
   if (!u) return u;
   return {
     _id: u._id, id: u._id, name: u.name || "", email: u.email, image: u.image || "",
-    role: u.role || "student", phone: u.phone || "", bio: u.bio || "",
-    plan: u.plan === "pro" ? "pro" : "free",
-    bookmarkedTuitionIds: u.bookmarkedTuitionIds || [],
-    roleConfirmed: u.roleConfirmed !== false,
-    isDisabled: u.isDisabled === true,
+    role: u.role || "donor", status: u.status === "blocked" ? "blocked" : "active",
+    bloodGroup: u.bloodGroup || "", district: u.district || "", upazila: u.upazila || "",
     createdAt: u.createdAt,
   };
 }
 
-const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Programming", "IELTS", "English", "ICT", "Accounting", "Economics"];
+// Minimal public donor card — never passwords/auth internals.
+function publicDonor(u) {
+  return { _id: u._id, name: u.name || "", email: u.email || "", image: u.image || "", bloodGroup: u.bloodGroup || "", district: u.district || "", upazila: u.upazila || "" };
+}
 
-function validateTuitionBody(body, { partial = false } = {}) {
-  const fields = ["title", "subject", "classLevel", "mode", "location", "description"];
+function validateDonationBody(body, { partial = false } = {}) {
+  const fields = ["recipientName", "recipientDistrict", "recipientUpazila", "hospitalName", "address", "bloodGroup", "donationDate", "donationTime", "requestMessage"];
   const out = {};
   for (const f of fields) {
     if (body[f] !== undefined) {
@@ -37,19 +39,10 @@ function validateTuitionBody(body, { partial = false } = {}) {
       out[f] = body[f].trim();
     } else if (!partial) return { error: `${f} is required.` };
   }
-  if (out.mode !== undefined && !["Online", "Offline"].includes(out.mode)) return { error: "Mode must be Online or Offline." };
-  if (body.monthlyFee !== undefined) {
-    const fee = Number(body.monthlyFee);
-    if (!Number.isFinite(fee) || fee <= 0) return { error: "Monthly fee must be a positive number." };
-    out.monthlyFee = fee;
-  } else if (!partial) return { error: "Monthly fee is required." };
-  if (body.daysPerWeek !== undefined) {
-    const d = Number(body.daysPerWeek);
-    if (!Number.isInteger(d) || d < 1 || d > 7) return { error: "Days per week must be between 1 and 7." };
-    out.daysPerWeek = d;
-  } else if (!partial) return { error: "Days per week is required." };
-  if (body.bannerImage !== undefined) out.bannerImage = typeof body.bannerImage === "string" ? body.bannerImage.trim() : "";
+  if (out.bloodGroup !== undefined && !BLOOD_GROUPS.includes(out.bloodGroup)) return { error: "Invalid blood group." };
+  if (out.donationDate !== undefined && Number.isNaN(Date.parse(out.donationDate))) return { error: "Invalid donation date." };
+  if (out.donationTime !== undefined && !/^\d{1,2}:\d{2}/.test(out.donationTime)) return { error: "Invalid donation time (use HH:MM)." };
   return { value: out };
 }
 
-module.exports = { isValidId, escapeRegex, validText, errorResponse, ok, parsePagination, publicUser, SUBJECTS, validateTuitionBody };
+module.exports = { isValidId, escapeRegex, validText, errorResponse, ok, parsePagination, publicUser, publicDonor, BLOOD_GROUPS, DONATION_STATUSES, validateDonationBody };
