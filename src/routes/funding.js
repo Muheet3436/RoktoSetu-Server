@@ -63,12 +63,14 @@ router.post("/funding/create-checkout-session", verifyToken, requireActive, asyn
     const amount = Number(req.body?.amount);
     if (!Number.isFinite(amount) || amount < 1 || amount > 10000 || !Number.isInteger(amount)) return errorResponse(res, 400, "Amount must be a whole number between 1 and 10000 USD.");
     const origin = clientOrigin();
+    // Keep the user inside the dashboard funding layout if checkout started there.
+    const returnTo = req.body?.returnTo === "/dashboard/funding" ? "/dashboard/funding" : "/funding";
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [{ price_data: { currency: "usd", unit_amount: amount * 100, product_data: { name: "RoktoSetu Contribution" } }, quantity: 1 }],
       customer_email: req.appUser.email,
-      success_url: `${origin}/funding?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/funding?payment=cancelled`,
+      success_url: `${origin}${returnTo}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${returnTo}?payment=cancelled`,
       metadata: { purpose: "funding", userEmail: req.appUser.email, userName: req.appUser.name || "", amount: String(amount) },
     });
     ok(res, { url: session.url, sessionId: session.id }, 201);
