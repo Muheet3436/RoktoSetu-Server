@@ -14,6 +14,7 @@ async function verifyJwtForIssuers(token) {
   for (const issuer of TRUSTED_ISSUERS) {
     if (!jwksByIssuer.has(issuer)) jwksByIssuer.set(issuer, joseModule.createRemoteJWKSet(new URL(`${issuer}/api/auth/jwks`)));
     try {
+      // jwtVerify enforces signature, exp, nbf, issuer and audience.
       const { payload } = await joseModule.jwtVerify(token, jwksByIssuer.get(issuer), { issuer, audience: issuer, algorithms: ["EdDSA"] });
       return payload;
     } catch (e) { lastError = e; }
@@ -21,27 +22,64 @@ async function verifyJwtForIssuers(token) {
   throw lastError;
 }
 
+// Resolve a BetterAuth JWT into the trusted database user. Role/status are
+// ALWAYS read from MongoDB — never from the client or JWT claims.
+async function authenticate(req, { allowBlocked = false } = {}) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    const err = new Error("JWT token is required. Please login."); err.status = 401; throw err;
+  }
+  const token = authHeader.substring(7).trim();
+  if (!token) { const err = new Error("JWT token is missing."); err.status = 401; throw err; }
+  let payload;
+  try { payload = await verifyJwtForIssuers(token); }
+  catch (e) { const err = new Error("Invalid or expired JWT token. Please login again."); err.status = 401; throw err; }
+  const email = typeof payload.email === "string" ? payload.email : null;
+  if (!email) { const err = new Error("JWT does not contain a valid user email."); err.status = 401; throw err; }
+  const baUser = await db.baUsers.findOne({ email });
+  if (!baUser) { const err = new Error("User account not found. Please login again."); err.status = 401; throw err; }
+  const appUser = await db.syncAppUser(baUser);
+  if (!appUser) { const err = new Error("User account not found. Please login again."); err.status = 401; throw err; }
+  if (!allowBlocked && (appUser.status === "blocked" || appUser.isDisabled === true)) {
+    const err = new Error("This account is blocked. Contact the administrator."); err.status = 403; throw err;
+  }
+  return appUser;
+}
+
+function attachUser(req, appUser) {
+  req.user = { id: appUser._id, email: appUser.email, name: appUser.name || "" };
+  req.appUser = appUser;
+  req.dbUser = appUser;
+}
+
+// Strict middleware: valid JWT + existing user + not blocked.
 async function verifyToken(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) return errorResponse(res, 401, "JWT token is required. Please login.");
-    const token = authHeader.substring(7).trim();
-    if (!token) return errorResponse(res, 401, "JWT token is missing.");
-    const payload = await verifyJwtForIssuers(token);
-    const email = typeof payload.email === "string" ? payload.email : null;
-    if (!email) return errorResponse(res, 401, "JWT does not contain a valid user email.");
-    const baUser = await db.baUsers.findOne({ email });
-    if (!baUser) return errorResponse(res, 401, "User account not found. Please login again.");
-    const appUser = await db.syncAppUser(baUser);
-    if (!appUser) return errorResponse(res, 401, "User account not found. Please login again.");
-    req.user = { id: appUser._id, email, name: appUser.name || payload.name || "" };
-    req.appUser = appUser;
-    req.dbUser = appUser;
+    attachUser(req, await authenticate(req));
     next();
   } catch (error) {
-    console.error("JWT verification failed:", error.message);
-    return errorResponse(res, 401, "Invalid or expired JWT token. Please login again.");
+    return errorResponse(res, error.status || 401, error.message || "Authentication failed.");
   }
+}
+
+// Same JWT verification, but lets a blocked user read their own profile so the
+// UI can render an explicit "account blocked" screen. Every other private API
+// rejects blocked users through verifyToken above.
+async function verifyTokenAllowBlocked(req, res, next) {
+  try {
+    attachUser(req, await authenticate(req, { allowBlocked: true }));
+    next();
+  } catch (error) {
+    return errorResponse(res, error.status || 401, error.message || "Authentication failed.");
+  }
+}
+
+// Public routes that optionally personalise output for signed-in users.
+// Missing token = anonymous; a supplied but invalid/blocked token is rejected.
+async function optionalAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) { req.appUser = null; return next(); }
+  return verifyToken(req, res, next);
 }
 
 const requireRole = (...roles) => (req, res, next) => {
@@ -49,7 +87,7 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
-// Blocked users: authenticated but barred from restricted operations.
+// Defence in depth for any route reached without the strict verifyToken guard.
 const requireActive = (req, res, next) => {
   if (req.appUser?.status === "blocked" || req.appUser?.isDisabled === true) return errorResponse(res, 403, "This account is blocked. Contact the administrator.");
   next();
@@ -59,4 +97,7 @@ const verifyAdmin = [verifyToken, requireRole("admin")];
 const verifyVolunteerOrAdmin = [verifyToken, requireRole("volunteer", "admin")];
 const verifyActive = [verifyToken, requireActive];
 
-module.exports = { verifyToken, verifyJWT: verifyToken, requireRole, requireActive, verifyAdmin, verifyVolunteerOrAdmin, verifyActive };
+module.exports = {
+  verifyToken, verifyJWT: verifyToken, verifyTokenAllowBlocked, optionalAuth,
+  requireRole, requireActive, verifyAdmin, verifyVolunteerOrAdmin, verifyActive,
+};
