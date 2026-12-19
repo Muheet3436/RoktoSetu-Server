@@ -1,0 +1,55 @@
+const userModel = require("../models/userModel");
+const donationModel = require("../models/donationModel");
+const fundingModel = require("../models/fundingModel");
+
+// Role-aware dashboard aggregates. Kept identical to the previous inline route
+// queries so counts, totals and status breakdowns never change.
+async function dashboardStats(user) {
+  const [
+    totalUsers, totalDonors, activeDonors, blockedUsers,
+    totalRequests, pending, inprogress, done, canceled,
+    fundingAgg, fundingCount, byStatus, mine, myByStatusAgg,
+  ] = await Promise.all([
+    userModel.countUsers({}),
+    userModel.countUsers({ role: "donor" }),
+    userModel.countUsers({ role: "donor", status: "active", isDisabled: { $ne: true } }),
+    userModel.countUsers({ status: "blocked" }),
+    donationModel.count({}),
+    donationModel.count({ status: "pending" }),
+    donationModel.count({ status: "inprogress" }),
+    donationModel.count({ status: "done" }),
+    donationModel.count({ status: "canceled" }),
+    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
+    fundingModel.countPaid(),
+    donationModel.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    donationModel.count({ requesterEmail: user.email }),
+    donationModel.aggregate([
+      { $match: { requesterEmail: user.email } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]),
+  ]);
+  const myByStatus = { pending: 0, inprogress: 0, done: 0, canceled: 0 };
+  for (const row of myByStatusAgg) if (row._id in myByStatus) myByStatus[row._id] = row.count;
+  return {
+    totalUsers, totalDonors, activeDonors, blockedUsers, totalRequests,
+    totalFunding: fundingAgg[0]?.total || 0, fundingCount,
+    pending, inprogress, done, canceled, myRequests: mine, myByStatus, byStatus,
+  };
+}
+
+async function publicStats() {
+  const [donors, requests, pending, fundingAgg] = await Promise.all([
+    userModel.countUsers({ role: "donor", status: { $ne: "blocked" }, isDisabled: { $ne: true } }),
+    donationModel.count({}),
+    donationModel.count({ status: "pending" }),
+    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
+  ]);
+  return {
+    totalDonors: donors,
+    totalRequests: requests,
+    pendingRequests: pending,
+    totalFunding: fundingAgg[0]?.total || 0,
+  };
+}
+
+module.exports = { dashboardStats, publicStats };

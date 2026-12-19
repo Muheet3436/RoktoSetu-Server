@@ -1,10 +1,10 @@
-const db = require("./db");
-const { errorResponse } = require("./utils");
+const { authBaseUrl } = require("../config/env");
+const userService = require("../services/userService");
+const { errorResponse } = require("../utils");
 
-const AUTH_BASE_URL = (process.env.BETTER_AUTH_URL || "http://localhost:3000").trim().replace(/\/+$/, "").replace(/\/api\/auth$/, "");
 // Trusted issuers: configured auth origin (+ localhost in dev). Tokens are minted
 // only by these origins; JWKS fetched from their own /api/auth/jwks.
-const TRUSTED_ISSUERS = [...new Set([AUTH_BASE_URL, "http://localhost:3000"])];
+const TRUSTED_ISSUERS = [...new Set([authBaseUrl, "http://localhost:3000"])];
 let joseModule;
 const jwksByIssuer = new Map();
 
@@ -36,9 +36,7 @@ async function authenticate(req, { allowBlocked = false } = {}) {
   catch (e) { const err = new Error("Invalid or expired JWT token. Please login again."); err.status = 401; throw err; }
   const email = typeof payload.email === "string" ? payload.email : null;
   if (!email) { const err = new Error("JWT does not contain a valid user email."); err.status = 401; throw err; }
-  const baUser = await db.baUsers.findOne({ email });
-  if (!baUser) { const err = new Error("User account not found. Please login again."); err.status = 401; throw err; }
-  const appUser = await db.syncAppUser(baUser);
+  const appUser = await userService.resolveAppUser(email);
   if (!appUser) { const err = new Error("User account not found. Please login again."); err.status = 401; throw err; }
   if (!allowBlocked && (appUser.status === "blocked" || appUser.isDisabled === true)) {
     const err = new Error("This account is blocked. Contact the administrator."); err.status = 403; throw err;
