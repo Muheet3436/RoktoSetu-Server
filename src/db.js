@@ -1,6 +1,6 @@
 const { MongoClient, ObjectId } = require("mongodb");
 
-// RoktoSetu database (separate from Assignment 9 MentorLagbe DB).
+// RoktoSetu database (dedicated `roktoSetu` database).
 const DB_NAME = process.env.DB_NAME || "roktoSetu";
 const client = new MongoClient(process.env.MONGODB_URI);
 let db, usersCollection, baUsersCollection, requestsCollection, fundingCollection, contactsCollection;
@@ -19,6 +19,8 @@ async function connectDB() {
   await usersCollection.createIndex({ role: 1, status: 1 });
   await usersCollection.createIndex({ bloodGroup: 1, district: 1, upazila: 1 });
   await requestsCollection.createIndex({ status: 1, donationDate: 1 });
+  await requestsCollection.createIndex({ status: 1, bloodGroup: 1 });
+  await requestsCollection.createIndex({ requesterEmail: 1, status: 1, createdAt: -1 });
   await requestsCollection.createIndex({ requesterEmail: 1, createdAt: -1 });
   await requestsCollection.createIndex({ createdAt: -1 });
   try { await fundingCollection.createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true }); } catch (e) { console.warn(e.message); }
