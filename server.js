@@ -3,7 +3,7 @@ require("dotenv").config();
 for (const key of ["STRIPE_SECRET_KEY", "IMGBB_API_KEY", "CLIENT_ORIGIN", "BETTER_AUTH_URL"]) {
   if (!process.env[key]) console.warn(`Warning: ${key} is not set; related features may be unavailable.`);
 }
-if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) console.warn("Warning: neither GEMINI_API_KEY nor OPENAI_API_KEY is set; AI chatbot will return 503.");
+if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) console.warn("Warning: neither GEMINI_API_KEY nor OPENAI_API_KEY is set; the chatbot will use its curated FAQ fallback.");
 const express = require("express");
 const cors = require("cors");
 const db = require("./src/db");
