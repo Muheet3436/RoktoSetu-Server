@@ -26,6 +26,66 @@ Express + MongoDB API for the RoktoSetu blood donation platform.
 - AI chatbot (`POST /api/chat`): uses Gemini or OpenAI when a key is configured, otherwise (or on provider failure) answers from a curated general-information FAQ fallback; always returns a medical disclaimer
 - Contact form storage and JSON 404/error handling; CORS restricted to configured origins
 
+## Project structure
+The backend follows a layered modular architecture. Routes only wire endpoints to middleware and controllers; business rules live in services, and database access lives in models.
+
+```
+server/
+├── server.js                 # App bootstrap: env warnings, CORS, JSON, route mounting, graceful shutdown
+├── scripts/
+│   └── check-syntax.js       # `npm run check`: syntax-checks server.js and every src/**/*.js module
+└── src/
+    ├── config/
+    │   ├── env.js            # dotenv, PORT, auth issuer URL, allowed CORS origins, env warnings
+    │   ├── db.js             # Mongo client, collections (users/user/session/requests/funding/contacts) and indexes
+    │   └── stripe.js         # Stripe client, webhook secret, frontend origin helper
+    ├── routes/               # Express routers — endpoint definitions only
+    │   ├── users.js          # /me, /donors/search, /admin/users*
+    │   ├── donations.js      # /public/requests*, /donation-requests*
+    │   ├── funding.js        # /funding* (raw-body webhook first)
+    │   ├── stats.js          # /dashboard/stats, /public/stats
+    │   ├── contact.js        # /contact
+    │   ├── upload.js         # /upload/image
+    │   └── chat.js           # /chat
+    ├── controllers/          # HTTP request/response handling, serialization, status codes, error mapping
+    │   ├── userController.js
+    │   ├── donationController.js
+    │   ├── fundingController.js
+    │   ├── statsController.js
+    │   ├── contactController.js
+    │   ├── uploadController.js
+    │   └── chatController.js
+    ├── services/             # Business logic and external API integrations
+    │   ├── userService.js    # BetterAuth sync, profile, donor search, admin user actions
+    │   ├── donationService.js# Duplicate guard, ownership/role rules, atomic accept/status transitions
+    │   ├── fundingService.js # Stripe checkout, session verification, idempotent webhook recording
+    │   ├── statsService.js   # Role-aware dashboard and public aggregates
+    │   ├── contactService.js
+    │   ├── uploadService.js  # ImgBB integration (server-side key)
+    │   └── chatService.js    # Gemini/OpenAI integration + curated FAQ fallback
+    ├── models/               # MongoDB collection queries (pure data access)
+    │   ├── userModel.js
+    │   ├── donationModel.js
+    │   ├── fundingModel.js
+    │   └── contactModel.js
+    ├── middlewares/
+    │   ├── auth.js           # JWT/JWKS verification, DB-backed role/status authorization
+    │   ├── upload.js         # Multer memory upload (type/size limits)
+    │   └── errorHandler.js   # JSON 404 and final error boundary
+    ├── validators/           # Pure request-validation helpers (exact API messages preserved)
+    │   ├── common.js
+    │   ├── userValidator.js
+    │   ├── donationValidator.js
+    │   ├── fundingValidator.js
+    │   ├── chatValidator.js
+    │   ├── contactValidator.js
+    │   └── uploadValidator.js
+    ├── utils.js              # Shared ApiError, response helpers, pagination, public serializers, constants
+    └── make-admin.js         # CLI: promote a registered user to admin
+```
+
+Request flow: `route → middleware (auth/upload) → controller → service → model → config/db`. Expected errors are thrown as `ApiError` by services/validators and converted by controllers to the original JSON error shape; unexpected errors fall back to the route-specific 500/502 message.
+
 ## Tech stack & packages
 - Node.js ≥ 20, Express 5, MongoDB driver, `jose` (JWT/JWKS), `stripe`, `multer` (ImgBB), `cors`, `dotenv`
 
