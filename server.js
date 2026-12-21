@@ -9,6 +9,21 @@ const { notFound, errorHandler } = require("./src/middlewares/errorHandler");
 
 const app = express();
 
+// Vercel path guard: when a rewrite targets the function file, the runtime
+// may present the destination path ("/api/index.js" or legacy "/server.js")
+// as req.url instead of the original request path. Strip that prefix so
+// Express routing sees the real path ("/api/health", "/api/me", ...).
+// No-op for normal local/Render requests. Must run before all routes.
+app.use((req, res, next) => {
+  const prefixes = ["/api/index.js", "/server.js"];
+  for (const p of prefixes) {
+    if (req.url === p) { req.url = "/"; break; }
+    if (req.url.startsWith(p + "/")) { req.url = req.url.slice(p.length); break; }
+    if (req.url.startsWith(p + "?")) { req.url = "/" + req.url.slice(p.length); break; }
+  }
+  next();
+});
+
 const corsOptions = {
   origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
   credentials: true,
