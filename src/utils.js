@@ -24,10 +24,33 @@ function sendError(res, error, fallbackMessage = "Internal server error.") {
   return errorResponse(res, 500, fallbackMessage);
 }
 
-function parsePagination(query = {}) {
+const PAGE_LIMITS = [5, 10, 20, 50];
+
+function parsePagination(query = {}, { allowedLimits = null } = {}) {
   const page = Math.max(1, parseInt(query.page, 10) || 1);
-  const limit = Math.min(50, Math.max(1, parseInt(query.limit, 10) || 9));
+  let limit;
+  if (allowedLimits) {
+    // Listing endpoints: default 5; only sanctioned page sizes are honoured.
+    const requested = parseInt(query.limit, 10);
+    limit = allowedLimits.includes(requested) ? requested : allowedLimits[0];
+  } else {
+    limit = Math.min(50, Math.max(1, parseInt(query.limit, 10) || 9));
+  }
   return { page, limit, skip: (page - 1) * limit };
+}
+
+// Standard paginated response envelope (legacy keys kept for compatibility).
+function pagedOk(res, rows, total, page, limit, key = "requests", extra = {}) {
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  return ok(res, {
+    ...extra,
+    [key]: rows,
+    data: rows,
+    total, totalItems: total,
+    page, currentPage: page,
+    limit, pageSize: limit,
+    pages: totalPages, totalPages,
+  });
 }
 
 // Whitelisted account view — never exposes password hashes, tokens or auth internals.
@@ -64,7 +87,7 @@ function publicRequestSummary(r) {
 }
 
 module.exports = {
-  ApiError, errorResponse, ok, sendError, parsePagination,
+  ApiError, errorResponse, ok, sendError, parsePagination, pagedOk, PAGE_LIMITS,
   publicUser, publicDonor, publicRequestSummary,
   BLOOD_GROUPS, DONATION_STATUSES, VALID_ROLES, VALID_USER_STATUSES,
 };

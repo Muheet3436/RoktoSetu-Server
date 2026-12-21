@@ -19,6 +19,9 @@ router.get("/donation-requests/mine", verifyToken, controller.mine);
 // Recent 3 own requests (dashboard home)
 router.get("/donation-requests/mine/recent", verifyToken, controller.mineRecent);
 
+// Requests accepted by the logged-in donor (My Accepted Donations)
+router.get("/donation-requests/accepted", verifyToken, controller.accepted);
+
 // All requests — admin/volunteer manage; donors only see pending public requests
 router.get("/donation-requests", verifyToken, controller.listAll);
 
@@ -36,5 +39,11 @@ router.post("/donation-requests/:id/accept", verifyToken, requireActive, control
 
 // Status update: inprogress -> done/canceled only. Allowed: owner, assigned donor, admin, volunteer.
 router.patch("/donation-requests/:id/status", verifyToken, requireActive, controller.updateStatus);
+
+// Contact reveal: assigned donor (inprogress only) / requester / admin (service-enforced).
+router.get("/donation-requests/:id/contact", verifyToken, controller.contact);
+
+// Reopen: canceled -> pending. Owner or admin only (enforced in service).
+router.post("/donation-requests/:id/reopen", verifyToken, requireActive, controller.reopen);
 
 module.exports = router;

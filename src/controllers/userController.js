@@ -1,4 +1,4 @@
-const { ok, sendError, publicUser, publicDonor, parsePagination } = require("../utils");
+const { ok, sendError, publicUser, publicDonor, parsePagination, pagedOk, PAGE_LIMITS } = require("../utils");
 const userService = require("../services/userService");
 
 // Current user — readable even when blocked so the UI can show the blocked state.
@@ -30,9 +30,9 @@ async function searchDonors(req, res) {
 
 async function listUsers(req, res) {
   try {
-    const { page, limit, skip } = parsePagination(req.query);
+    const { page, limit, skip } = parsePagination(req.query, { allowedLimits: PAGE_LIMITS });
     const { users, total } = await userService.listUsers(req.query, { skip, limit });
-    ok(res, { users: users.map(publicUser), total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
+    pagedOk(res, users.map(publicUser), total, page, limit, "users");
   } catch (e) {
     sendError(res, e, "Failed to fetch users.");
   }

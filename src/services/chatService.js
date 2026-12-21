@@ -1,94 +1,194 @@
-const { validateChatMessages } = require("../validators/chatValidator");
-const { ApiError } = require("../utils");
+const {
+  isAiConfigured, getClient, getChatModel, buildGenerationConfig, buildContents,
+} = require("../config/ai");
+const { fallbackReply } = require("./chatFallback");
+const {
+  DISCLAIMER, REQUEST_TIMEOUT_MS,
+  AI_NOT_CONFIGURED_NOTICE, AI_UNAVAILABLE_NOTICE, AI_BUSY_NOTICE,
+  AI_MODEL_UNAVAILABLE_NOTICE, AI_EMPTY_NOTICE,
+} = require("../constants/chatbot");
 
-const DISCLAIMER = "General information only — please consult qualified healthcare professionals for personal medical advice.";
-const SYSTEM = "You are the RoktoSetu assistant, a helpful guide about blood donation. Answer questions about donor eligibility, preparation before donation, the donation process, aftercare, and common FAQs. Be concise, friendly and accurate. Always include a disclaimer that this is general information only and users should consult qualified healthcare professionals for personal medical advice. Never claim to diagnose or give personal medical advice.";
+const RETRY_DELAYS_MS = [600, 1600];
+const MAX_ATTEMPTS = RETRY_DELAYS_MS.length + 1;
 
-async function askGemini(messages) {
-  const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
-  const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
-  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents }),
+function abortError() {
+  const error = new Error("Request aborted.");
+  error.name = "AbortError";
+  return error;
+}
+
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(abortError());
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(abortError());
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
   });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(data?.error?.message || "AI provider error.");
-  return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
 }
 
-async function askOpenAI(messages) {
-  const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4o-mini", messages: [{ role: "system", content: SYSTEM }, ...messages] }),
+function timeoutSignal(signal) {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+// Classify provider failures so temporary problems can be retried once while
+// invalid credentials or unsupported models are never retried.
+function classifyProviderError(error) {
+  const status = Number(error?.status || 0);
+  const message = String(error?.message || "AI provider error.");
+  const lower = message.toLowerCase();
+  if (/empty ai response/i.test(message)) return { kind: "empty", status, transient: false };
+  if (
+    error?.name === "TimeoutError" ||
+    error?.name === "AbortError" ||
+    /\btime(?:d)?\s*out\b|\btimeout\b|\baborted\b/i.test(lower)
+  ) return { kind: "timeout", status, transient: false };
+  if (status === 401 || status === 403) return { kind: "auth", status, transient: false };
+  if (/api[ _-]?key|invalid credential|unauthenticated|permission denied/i.test(lower)) {
+    return { kind: "auth", status, transient: false };
+  }
+  if (status === 404) return { kind: "model", status, transient: false };
+  if (/model\b.*\bnot found\b|\bnot found\b.*\bmodel\b|unsupported model/i.test(lower)) {
+    return { kind: "model", status, transient: false };
+  }
+  if (status === 400) return { kind: "invalid_request", status, transient: false };
+  if (status === 429) return { kind: "rate_limit", status, transient: true };
+  if ([500, 502, 503, 504].includes(status)) return { kind: "provider", status, transient: true };
+  if (/quota|rate limit|too many requests|resource[_ ]?exhausted|overloaded|temporarily unavailable/i.test(lower)) {
+    return { kind: "rate_limit", status, transient: true };
+  }
+  if (/fetch failed|network|econn|enotfound|socket|connection|eai_again/i.test(lower)) {
+    return { kind: "network", status, transient: true };
+  }
+  return { kind: "unknown", status, transient: false };
+}
+
+function noticeForKind(kind) {
+  if (kind === "model") return AI_MODEL_UNAVAILABLE_NOTICE;
+  if (kind === "rate_limit") return AI_BUSY_NOTICE;
+  if (kind === "empty") return AI_EMPTY_NOTICE;
+  return AI_UNAVAILABLE_NOTICE;
+}
+
+function safeProviderMessage(error) {
+  const key = (process.env.GEMINI_API_KEY || "").trim();
+  let message = String(error?.message || "AI provider error.");
+  if (key) message = message.split(key).join("[redacted]");
+  return message;
+}
+
+function logProviderError(error, info) {
+  const status = info?.status ? `, status ${info.status}` : "";
+  console.error(`[chatbot] AI provider error (${info?.kind || "unknown"}${status}): ${safeProviderMessage(error)}`);
+}
+
+function fallbackResult(messages, notice) {
+  return {
+    reply: fallbackReply(messages),
+    source: "curated-faq",
+    disclaimer: DISCLAIMER,
+    notice,
+    fallback: true,
+  };
+}
+
+async function generateContent(messages, signal) {
+  const ai = getClient();
+  if (!ai) throw new Error("AI client is not configured.");
+  return ai.models.generateContent({
+    model: getChatModel(),
+    contents: buildContents(messages),
+    config: buildGenerationConfig(signal),
   });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(data?.error?.message || "AI provider error.");
-  return data?.choices?.[0]?.message?.content || "";
 }
 
-// Curated, general-information fallback used only when no AI key is configured
-// (or the provider is temporarily unreachable). These are standard public
-// blood-donation guidance points, not personalised medical advice.
-const FAQ = [
-  {
-    keys: ["eligib", "eligible", "can i donate", "who can donate", "age", "weight", "medical condition", "qualify"],
-    text: "General donor eligibility (final decision is always made by the blood bank's medical staff):\n• Usually healthy adults roughly aged 18–60 (some centres accept regular donors up to 65).\n• A minimum body weight of about 50 kg.\n• Haemoglobin, blood pressure, pulse and temperature within the centre's accepted range.\n• No active fever or infection, and not pregnant or breastfeeding.\n• Recent surgery, tattoo/piercing, certain travel or medicines may require a waiting period.\nTell the screening staff about all medicines and health conditions so they can assess you safely.",
-  },
-  {
-    keys: ["prepar", "before donat", "eat", "food", "drink", "sleep", "alcohol", "ready"],
-    text: "Before donating:\n• Get a good night's sleep and eat a normal, iron-rich meal a few hours beforehand (avoid very fatty meals).\n• Drink plenty of water so you are well hydrated.\n• Avoid alcohol before donating.\n• Bring a valid photo ID and a list of any medicines you take.\n• If you feel unwell or have a fever on the day, postpone your donation.",
-  },
-  {
-    keys: ["process", "during", "how is", "what happens", "how long", "screening", "needle", "amount"],
-    text: "During donation:\n1. Registration and ID check.\n2. Confidential health questionnaire and a mini check (haemoglobin, blood pressure, pulse, temperature).\n3. A small finger-prick test is common to check haemoglobin.\n4. The donation itself usually takes about 8–12 minutes and collects roughly one unit (about 350–450 ml), depending on the centre.\n5. You then rest for 10–15 minutes with a snack and drink before leaving.",
-  },
-  {
-    keys: ["after", "aftercare", "recover", "rest", "bandage", "dizzy", "next day", "care"],
-    text: "After donating:\n• Keep the bandage on for a few hours and keep the spot clean.\n• Drink extra fluids and eat a snack; avoid alcohol for the rest of the day.\n• Avoid heavy lifting, strenuous exercise or driving if you feel light-headed for about 24 hours.\n• Eat iron-rich foods (e.g. leafy greens, lentils, lean meat) to help replenish iron.\n• If you feel dizzy, sit or lie down and raise your legs; if bleeding or feeling unwell persists, contact the blood bank or a healthcare professional.",
-  },
-  {
-    keys: ["how often", "interval", "again", "frequency"],
-    text: "Donation frequency depends on local blood-bank rules and your health. Many centres require a minimum gap (commonly around 3 months) between whole-blood donations. Follow the guidance of your local blood bank and have your haemoglobin checked before donating again.",
-  },
-  {
-    keys: ["blood group", "universal", "o-", "ab+", "type", "compatib"],
-    text: "All eight blood groups (A+, A−, B+, B−, AB+, AB−, O+, O−) are needed. O− red cells are often called the universal red-cell donor type because they can be given to more patients in emergencies, but every blood group helps patients and hospitals. Your blood bank matches donors and patients safely.",
-  },
-  {
-    keys: ["covid", "medic", "medicine", "antibiotic", "tattoo", "piercing", "surgery"],
-    text: "Medicines, recent illness, surgery, tattoos or piercings can affect eligibility and may require a waiting period. Rules vary by treatment and by centre, so please share your full medication and medical history with the blood bank's screening staff — they will decide whether you can donate today.",
-  },
-];
-
-function fallbackReply(messages) {
-  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content || "";
-  const q = lastUser.toLowerCase();
-  const hit = FAQ.find((item) => item.keys.some((k) => q.includes(k)));
-  const intro = hit ? "" : "I can help with general questions about blood donor eligibility, preparing before donation, the donation process, aftercare and common blood-donation FAQs.\n\n";
-  return `${intro}${hit ? hit.text : "Try asking: “Am I eligible to donate blood?”, “How should I prepare?”, “What happens during donation?” or “What aftercare do I need?”"}`;
+async function generateContentStream(messages, signal) {
+  const ai = getClient();
+  if (!ai) throw new Error("AI client is not configured.");
+  return ai.models.generateContentStream({
+    model: getChatModel(),
+    contents: buildContents(messages),
+    config: buildGenerationConfig(signal),
+  });
 }
 
-// AI when a key is configured, otherwise a curated general-information fallback.
-// Provider keys stay server-side; provider failures degrade gracefully.
-async function getReply(body) {
-  const { value: messages, error } = validateChatMessages(body);
-  if (error) throw new ApiError(400, error);
+// Nonstreaming reply used by POST /api/chat.
+async function getReply(messages, { signal } = {}) {
+  if (!isAiConfigured()) return fallbackResult(messages, AI_NOT_CONFIGURED_NOTICE);
+  const combined = timeoutSignal(signal);
+  let lastError;
+  let lastInfo;
 
-  let reply = "";
-  let source = "curated-faq";
-  const aiConfigured = Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
-  if (aiConfigured) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      reply = process.env.GEMINI_API_KEY ? await askGemini(messages) : await askOpenAI(messages);
-      if (reply.trim()) source = "ai";
-    } catch (e) {
-      console.error("AI provider error, using curated fallback:", e.message);
+      const response = await generateContent(messages, combined);
+      const reply = (response.text || "").trim();
+      if (!reply) throw new Error("Empty AI response.");
+      return { reply, source: "ai", disclaimer: DISCLAIMER };
+    } catch (error) {
+      lastError = error;
+      if (signal?.aborted) throw error;
+      const info = classifyProviderError(error);
+      lastInfo = info;
+      if (info.transient && attempt < MAX_ATTEMPTS - 1) {
+        await sleep(RETRY_DELAYS_MS[attempt] ?? RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1], signal);
+        continue;
+      }
+      break;
     }
   }
-  if (!reply.trim()) reply = fallbackReply(messages);
-  return { reply: reply.trim(), source, disclaimer: DISCLAIMER };
+
+  logProviderError(lastError, lastInfo);
+  return fallbackResult(messages, noticeForKind(lastInfo?.kind));
 }
 
-module.exports = { getReply };
+// Streaming reply used by POST /api/chat/stream. Chunks are forwarded through
+// onChunk as soon as the provider yields them. A fallback is returned only when
+// no text has been emitted yet, so partial AI output is never silently mixed
+// with a curated answer.
+async function streamChat(messages, { signal, onChunk }) {
+  if (!isAiConfigured()) return fallbackResult(messages, AI_NOT_CONFIGURED_NOTICE);
+  const combined = timeoutSignal(signal);
+  let emitted = false;
+  let lastError;
+  let lastInfo;
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    let reply = "";
+    try {
+      const stream = await generateContentStream(messages, combined);
+      for await (const chunk of stream) {
+        if (signal?.aborted) throw abortError();
+        const text = typeof chunk.text === "string" ? chunk.text : "";
+        if (!text) continue;
+        reply += text;
+        emitted = true;
+        await onChunk(text);
+      }
+      if (!reply.trim()) throw new Error("Empty AI response.");
+      return { reply: reply.trim(), source: "ai", disclaimer: DISCLAIMER };
+    } catch (error) {
+      lastError = error;
+      if (signal?.aborted) throw error;
+      const info = classifyProviderError(error);
+      lastInfo = info;
+      if (!emitted && info.transient && attempt < MAX_ATTEMPTS - 1) {
+        await sleep(RETRY_DELAYS_MS[attempt] ?? RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1], signal);
+        continue;
+      }
+      break;
+    }
+  }
+
+  logProviderError(lastError, lastInfo);
+  if (!emitted) return fallbackResult(messages, noticeForKind(lastInfo?.kind));
+  throw lastError;
+}
+
+module.exports = { getReply, streamChat, classifyProviderError };

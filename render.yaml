@@ -28,5 +28,13 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_AI_MODEL
+        value: gemma-4-26b-a4b-it
       - key: CLIENT_ORIGIN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: REMINDER_FROM_EMAIL
+        sync: false
+      - key: CRON_SECRET
         sync: false

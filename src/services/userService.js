@@ -41,7 +41,15 @@ async function syncAppUser(baUser) {
     return { ...existing, ...doc, _id: existing._id };
   }
   const _id = baUser._id instanceof ObjectId ? baUser._id : new ObjectId();
-  await userModel.insertAppUser({ _id, ...doc });
+  try {
+    await userModel.insertAppUser({ _id, ...doc });
+  } catch (error) {
+    // Two concurrent first requests for the same new user can both reach the
+    // insert (same BetterAuth _id). The winner's row now exists; re-run the
+    // sync so the loser updates/returns it instead of failing authentication.
+    if (error?.code === 11000) return syncAppUser(baUser);
+    throw error;
+  }
   await userModel.updateBaUserByEmail(baUser.email, {
     role: doc.role, status: doc.status, bloodGroup: doc.bloodGroup, district: doc.district, upazila: doc.upazila,
   }).catch(() => {});

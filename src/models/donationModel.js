@@ -29,6 +29,14 @@ const findOneAndUpdate = (filter, update) =>
 
 const aggregate = (pipeline) => db.requests.aggregate(pipeline).toArray();
 
+// Batch lookup of app-user display names by email (donor name fallback for
+// legacy documents that carry donorEmail but no donorName).
+async function findAppUsersByEmails(emails) {
+  const unique = [...new Set((emails || []).filter(Boolean))];
+  if (!unique.length) return [];
+  return db.users.find({ email: { $in: unique } }).project({ name: 1, email: 1 }).toArray();
+}
+
 module.exports = {
   toObjectId,
   findById,
@@ -40,4 +48,5 @@ module.exports = {
   removeById,
   findOneAndUpdate,
   aggregate,
+  findAppUsersByEmails,
 };

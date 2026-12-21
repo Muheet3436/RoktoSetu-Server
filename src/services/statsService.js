@@ -8,7 +8,7 @@ async function dashboardStats(user) {
   const [
     totalUsers, totalDonors, activeDonors, blockedUsers,
     totalRequests, pending, inprogress, done, canceled,
-    fundingAgg, fundingCount, byStatus, mine, myByStatusAgg,
+    fundingAgg, fundingCount, byStatus, mine, myByStatusAgg, myAcceptedInProgress,
   ] = await Promise.all([
     userModel.countUsers({}),
     userModel.countUsers({ role: "donor" }),
@@ -27,6 +27,7 @@ async function dashboardStats(user) {
       { $match: { requesterEmail: user.email } },
       { $group: { _id: "$status", count: { $sum: 1 } } },
     ]),
+    donationModel.count({ donorEmail: user.email, status: "inprogress" }),
   ]);
   const myByStatus = { pending: 0, inprogress: 0, done: 0, canceled: 0 };
   for (const row of myByStatusAgg) if (row._id in myByStatus) myByStatus[row._id] = row.count;
@@ -34,6 +35,7 @@ async function dashboardStats(user) {
     totalUsers, totalDonors, activeDonors, blockedUsers, totalRequests,
     totalFunding: fundingAgg[0]?.total || 0, fundingCount,
     pending, inprogress, done, canceled, myRequests: mine, myByStatus, byStatus,
+    myAcceptedInProgress,
   };
 }
 

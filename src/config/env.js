@@ -18,8 +18,10 @@ function warnMissingEnv() {
   for (const key of ["STRIPE_SECRET_KEY", "IMGBB_API_KEY", "CLIENT_ORIGIN", "BETTER_AUTH_URL"]) {
     if (!process.env[key]) console.warn(`Warning: ${key} is not set; related features may be unavailable.`);
   }
-  if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) {
-    console.warn("Warning: neither GEMINI_API_KEY nor OPENAI_API_KEY is set; the chatbot will use its curated FAQ fallback.");
+  if (!process.env.GEMINI_API_KEY) {
+    console.warn("Warning: GEMINI_API_KEY is not set; the chatbot will use its curated FAQ fallback.");
+  } else if (!process.env.GEMINI_AI_MODEL) {
+    console.warn("Warning: GEMINI_AI_MODEL is not set; the chatbot will use its curated FAQ fallback.");
   }
 }
 

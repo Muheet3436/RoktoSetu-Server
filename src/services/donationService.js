@@ -7,6 +7,35 @@ const { ApiError, DONATION_STATUSES } = require("../utils");
 
 const isManager = (user) => ["admin", "volunteer"].includes(user.role);
 
+// Donor display enrichment (listing/detail consistency): fill a missing
+// donorName from the assigned donor's user record when only donorEmail was
+// stored (legacy documents), and do the same for cancellation-history
+// entries. Response copies only — stored documents are never mutated here.
+async function withDonorNames(docs) {
+  const list = Array.isArray(docs) ? docs : [docs];
+  const emails = new Set();
+  for (const d of list) {
+    if (!d) continue;
+    if (d.donorEmail) emails.add(d.donorEmail);
+    for (const h of d.cancellationHistory || []) if (h?.donorEmail) emails.add(h.donorEmail);
+  }
+  if (!emails.size) return docs;
+  const users = await donationModel.findAppUsersByEmails([...emails]);
+  const nameByEmail = new Map(users.map((u) => [u.email, u.name || ""]));
+  const enrich = (d) => {
+    if (!d) return d;
+    const out = { ...d };
+    if (!out.donorName && out.donorEmail) out.donorName = nameByEmail.get(out.donorEmail) || "";
+    if (Array.isArray(out.cancellationHistory)) {
+      out.cancellationHistory = out.cancellationHistory.map((h) => (
+        h && !h.donorName && h.donorEmail ? { ...h, donorName: nameByEmail.get(h.donorEmail) || "" } : h
+      ));
+    }
+    return out;
+  };
+  return Array.isArray(docs) ? list.map(enrich) : enrich(docs);
+}
+
 async function listFeatured() {
   return donationModel.findMany({ status: "pending" }, { sort: { createdAt: -1 }, limit: 6 });
 }
@@ -60,11 +89,43 @@ async function listMine(user, query, { skip, limit }) {
     donationModel.count(filter),
     donationModel.findMany(filter, { sort: { createdAt: -1 }, skip, limit }),
   ]);
-  return { requests, total };
+  return { requests: await withDonorNames(requests), total };
+}
+
+// Requests the logged-in user ACCEPTED as donor (assigned via donorEmail).
+// Cancelled ones keep matching through cancellationHistory because the
+// active donor assignment is cleared on cancel (history is preserved).
+// Optional ?status=inprogress|done|canceled filters one tab; counts always
+// cover all three accepted states for the tab badges.
+async function listAccepted(user, query, { skip, limit }) {
+  const acceptedMatch = {
+    $or: [
+      { donorEmail: user.email },
+      { cancellationHistory: { $elemMatch: { donorEmail: user.email } } },
+    ],
+  };
+  const statuses = ["inprogress", "done", "canceled"];
+  const filter = { ...acceptedMatch, status: { $in: statuses } };
+  if (query.status) {
+    if (!statuses.includes(query.status)) throw new ApiError(400, "Invalid accepted-donations status filter.");
+    filter.status = query.status;
+  }
+  const [total, requests, countAgg] = await Promise.all([
+    donationModel.count(filter),
+    donationModel.findMany(filter, { sort: { updatedAt: -1 }, skip, limit }),
+    donationModel.aggregate([
+      { $match: { ...acceptedMatch, status: { $in: statuses } } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]),
+  ]);
+  const counts = { inprogress: 0, done: 0, canceled: 0 };
+  for (const row of countAgg) if (row._id in counts) counts[row._id] = row.count;
+  return { requests: await withDonorNames(requests), total, counts };
 }
 
 async function listMineRecent(user) {
-  return donationModel.findMany({ requesterEmail: user.email }, { sort: { createdAt: -1 }, limit: 3 });
+  const rows = await donationModel.findMany({ requesterEmail: user.email }, { sort: { createdAt: -1 }, limit: 3 });
+  return withDonorNames(rows);
 }
 
 async function listAll(user, query, { skip, limit }) {
@@ -84,7 +145,7 @@ async function listAll(user, query, { skip, limit }) {
     donationModel.count(filter),
     donationModel.findMany(filter, { sort: { createdAt: -1 }, skip, limit }),
   ]);
-  return { requests, total };
+  return { requests: await withDonorNames(requests), total };
 }
 
 async function getRequest(user, id) {
@@ -94,7 +155,7 @@ async function getRequest(user, id) {
   const allowed = user.role === "admin" || user.role === "volunteer" ||
     request.requesterEmail === user.email || request.donorEmail === user.email || request.status === "pending";
   if (!allowed) throw new ApiError(403, "Access denied.");
-  return request;
+  return withDonorNames(request);
 }
 
 async function updateRequest(user, id, body) {
@@ -137,10 +198,22 @@ async function acceptRequest(user, id) {
     { $set: { status: "inprogress", donorName: user.name || "", donorEmail: user.email, acceptedAt: new Date(), updatedAt: new Date() } }
   );
   if (!updated) throw new ApiError(409, "This request has already been accepted or is no longer pending.");
+  // Same-day catch-up: if the 8 AM reminder run already passed, send this
+  // donation's reminder now (once — deduped by reminderForDate).
+  try {
+    const { maybeSendOnAccept } = require("./reminderService");
+    await maybeSendOnAccept(updated);
+  } catch (e) {
+    console.error(`[reminder] accept catch-up failed for request ${updated._id}: ${e.message}`);
+  }
   return updated;
 }
 
 // inprogress -> done/canceled only. Allowed: owner, assigned donor, admin, volunteer.
+// Cancel NEVER reopens the request by itself (Assignment 10 lifecycle):
+// inprogress -> canceled, the active donor assignment is cleared, and the
+// previous donor is preserved in cancellationHistory so the requester/admin
+// may later explicitly reopen it (see reopenRequest).
 async function updateStatus(user, id, body) {
   if (!isValidId(id)) throw new ApiError(400, "Invalid request ID.");
   const { value: status, error } = validateStatusUpdate(body);
@@ -153,12 +226,84 @@ async function updateStatus(user, id, body) {
   if (request.status !== "inprogress") {
     throw new ApiError(409, "Only an inprogress request can be marked done or canceled.");
   }
+  const now = new Date();
+  const update = status === "canceled"
+    ? {
+        $set: {
+          status, completedAt: now, canceledAt: now, updatedAt: now,
+          donorName: "", donorEmail: "", acceptedAt: null,
+        },
+        $push: {
+          cancellationHistory: {
+            donorName: request.donorName || "",
+            donorEmail: request.donorEmail || "",
+            canceledBy: user.email,
+            canceledByRole: user.role,
+            previousStatus: "inprogress",
+            canceledAt: now,
+          },
+        },
+      }
+    : { $set: { status, completedAt: now, updatedAt: now } };
   const updated = await donationModel.findOneAndUpdate(
     { _id: request._id, status: "inprogress" },
-    { $set: { status, completedAt: new Date(), updatedAt: new Date() } }
+    update
   );
   if (!updated) throw new ApiError(409, "Only an inprogress request can be marked done or canceled.");
   return { request: updated, status };
+}
+
+// Reopen a canceled request: canceled -> pending (Assignment 10 extension).
+// Only the original requester (own requests) or an admin may reopen.
+// Volunteers and the previously assigned donor may NOT reopen.
+// Active donor assignment is cleared; cancellationHistory is preserved.
+async function reopenRequest(user, id) {
+  if (!isValidId(id)) throw new ApiError(400, "Invalid request ID.");
+  const request = await donationModel.findById(id);
+  if (!request) throw new ApiError(404, "Donation request not found.");
+  const allowed = user.role === "admin" || request.requesterEmail === user.email;
+  if (!allowed) throw new ApiError(403, "Only the request owner or an admin can reopen a canceled request.");
+  if (request.status !== "canceled") {
+    throw new ApiError(409, "Only a canceled request can be reopened.");
+  }
+  const now = new Date();
+  const updated = await donationModel.findOneAndUpdate(
+    { _id: request._id, status: "canceled" },
+    {
+      $set: {
+        status: "pending",
+        donorName: "",
+        donorEmail: "",
+        reopenedAt: now,
+        reopenedBy: user.email,
+        updatedAt: now,
+      },
+      $unset: { acceptedAt: "", completedAt: "", canceledAt: "" },
+      $push: { reopenHistory: { reopenedBy: user.email, reopenedByRole: user.role, reopenedAt: now } },
+    }
+  );
+  if (!updated) throw new ApiError(409, "Only a canceled request can be reopened.");
+  return updated;
+}
+
+// Privacy-protected contact reveal. The number is returned ONLY when:
+//  - the user is the currently assigned donor AND status is inprogress, or
+//  - the user is the requester (own data, any status), or an admin.
+// Everyone else (public, unassigned donors, volunteers, ex-donors after
+// cancel/done) gets 403. This is the ONLY endpoint that serves the number
+// to a donor; general payloads strip it (see controller pub()).
+async function getContactPhone(user, id) {
+  if (!isValidId(id)) throw new ApiError(400, "Invalid request ID.");
+  const request = await donationModel.findById(id);
+  if (!request) throw new ApiError(404, "Donation request not found.");
+  const isRequester = request.requesterEmail === user.email;
+  const isAdmin = user.role === "admin";
+  const isAssignedDonor = request.donorEmail === user.email && request.status === "inprogress";
+  if (!(isRequester || isAdmin || isAssignedDonor)) {
+    throw new ApiError(403, "Contact number is only available to the assigned donor while the donation is in progress.");
+  }
+  if (!request.contactPhone) throw new ApiError(404, "No contact number was provided for this request.");
+  return { contactPhone: request.contactPhone, requestId: String(request._id) };
 }
 
 module.exports = {
@@ -166,6 +311,7 @@ module.exports = {
   listPublic,
   createRequest,
   listMine,
+  listAccepted,
   listMineRecent,
   listAll,
   getRequest,
@@ -173,4 +319,6 @@ module.exports = {
   deleteRequest,
   acceptRequest,
   updateStatus,
+  reopenRequest,
+  getContactPhone,
 };

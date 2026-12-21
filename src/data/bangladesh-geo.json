@@ -1,0 +1,2738 @@
+{
+ "source": "https://github.com/nuhil/bangladesh-geocode (districts/districts.json, upazilas/upazilas.json)",
+ "districts": [
+  {
+   "id": "28",
+   "name": "Bagerhat"
+  },
+  {
+   "id": "11",
+   "name": "Bandarban"
+  },
+  {
+   "id": "35",
+   "name": "Barguna"
+  },
+  {
+   "id": "33",
+   "name": "Barishal"
+  },
+  {
+   "id": "34",
+   "name": "Bhola"
+  },
+  {
+   "id": "14",
+   "name": "Bogura"
+  },
+  {
+   "id": "3",
+   "name": "Brahmanbaria"
+  },
+  {
+   "id": "6",
+   "name": "Chandpur"
+  },
+  {
+   "id": "18",
+   "name": "Chapainababganj"
+  },
+  {
+   "id": "8",
+   "name": "Chattogram"
+  },
+  {
+   "id": "24",
+   "name": "Chuadanga"
+  },
+  {
+   "id": "9",
+   "name": "Cox's Bazar"
+  },
+  {
+   "id": "1",
+   "name": "Cumilla"
+  },
+  {
+   "id": "47",
+   "name": "Dhaka"
+  },
+  {
+   "id": "54",
+   "name": "Dinajpur"
+  },
+  {
+   "id": "52",
+   "name": "Faridpur"
+  },
+  {
+   "id": "2",
+   "name": "Feni"
+  },
+  {
+   "id": "57",
+   "name": "Gaibandha"
+  },
+  {
+   "id": "41",
+   "name": "Gazipur"
+  },
+  {
+   "id": "51",
+   "name": "Gopalganj"
+  },
+  {
+   "id": "38",
+   "name": "Habiganj"
+  },
+  {
+   "id": "63",
+   "name": "Jamalpur"
+  },
+  {
+   "id": "20",
+   "name": "Jashore"
+  },
+  {
+   "id": "30",
+   "name": "Jhalokati"
+  },
+  {
+   "id": "29",
+   "name": "Jhenaidah"
+  },
+  {
+   "id": "17",
+   "name": "Joypurhat"
+  },
+  {
+   "id": "10",
+   "name": "Khagrachhari"
+  },
+  {
+   "id": "27",
+   "name": "Khulna"
+  },
+  {
+   "id": "45",
+   "name": "Kishoreganj"
+  },
+  {
+   "id": "60",
+   "name": "Kurigram"
+  },
+  {
+   "id": "25",
+   "name": "Kushtia"
+  },
+  {
+   "id": "7",
+   "name": "Lakshmipur"
+  },
+  {
+   "id": "55",
+   "name": "Lalmonirhat"
+  },
+  {
+   "id": "50",
+   "name": "Madaripur"
+  },
+  {
+   "id": "26",
+   "name": "Magura"
+  },
+  {
+   "id": "46",
+   "name": "Manikganj"
+  },
+  {
+   "id": "22",
+   "name": "Meherpur"
+  },
+  {
+   "id": "37",
+   "name": "Moulvibazar"
+  },
+  {
+   "id": "48",
+   "name": "Munshiganj"
+  },
+  {
+   "id": "62",
+   "name": "Mymensingh"
+  },
+  {
+   "id": "19",
+   "name": "Naogaon"
+  },
+  {
+   "id": "23",
+   "name": "Narail"
+  },
+  {
+   "id": "43",
+   "name": "Narayanganj"
+  },
+  {
+   "id": "40",
+   "name": "Narsingdi"
+  },
+  {
+   "id": "16",
+   "name": "Natore"
+  },
+  {
+   "id": "64",
+   "name": "Netrakona"
+  },
+  {
+   "id": "56",
+   "name": "Nilphamari"
+  },
+  {
+   "id": "5",
+   "name": "Noakhali"
+  },
+  {
+   "id": "13",
+   "name": "Pabna"
+  },
+  {
+   "id": "53",
+   "name": "Panchagarh"
+  },
+  {
+   "id": "31",
+   "name": "Patuakhali"
+  },
+  {
+   "id": "32",
+   "name": "Pirojpur"
+  },
+  {
+   "id": "49",
+   "name": "Rajbari"
+  },
+  {
+   "id": "15",
+   "name": "Rajshahi"
+  },
+  {
+   "id": "4",
+   "name": "Rangamati"
+  },
+  {
+   "id": "59",
+   "name": "Rangpur"
+  },
+  {
+   "id": "21",
+   "name": "Satkhira"
+  },
+  {
+   "id": "42",
+   "name": "Shariatpur"
+  },
+  {
+   "id": "61",
+   "name": "Sherpur"
+  },
+  {
+   "id": "12",
+   "name": "Sirajganj"
+  },
+  {
+   "id": "39",
+   "name": "Sunamganj"
+  },
+  {
+   "id": "36",
+   "name": "Sylhet"
+  },
+  {
+   "id": "44",
+   "name": "Tangail"
+  },
+  {
+   "id": "58",
+   "name": "Thakurgaon"
+  }
+ ],
+ "upazilas": [
+  {
+   "id": "216",
+   "district_id": "28",
+   "name": "Bagerhat Sadar"
+  },
+  {
+   "id": "223",
+   "district_id": "28",
+   "name": "Chitalmari"
+  },
+  {
+   "id": "215",
+   "district_id": "28",
+   "name": "Fakirhat"
+  },
+  {
+   "id": "221",
+   "district_id": "28",
+   "name": "Kachua"
+  },
+  {
+   "id": "217",
+   "district_id": "28",
+   "name": "Mollahat"
+  },
+  {
+   "id": "222",
+   "district_id": "28",
+   "name": "Mongla"
+  },
+  {
+   "id": "220",
+   "district_id": "28",
+   "name": "Morelganj"
+  },
+  {
+   "id": "219",
+   "district_id": "28",
+   "name": "Rampal"
+  },
+  {
+   "id": "218",
+   "district_id": "28",
+   "name": "Sharankhola"
+  },
+  {
+   "id": "98",
+   "district_id": "11",
+   "name": "Alikadam"
+  },
+  {
+   "id": "97",
+   "district_id": "11",
+   "name": "Bandarban Sadar"
+  },
+  {
+   "id": "101",
+   "district_id": "11",
+   "name": "Lama"
+  },
+  {
+   "id": "99",
+   "district_id": "11",
+   "name": "Naikkhongchhari"
+  },
+  {
+   "id": "100",
+   "district_id": "11",
+   "name": "Rowangchhari"
+  },
+  {
+   "id": "102",
+   "district_id": "11",
+   "name": "Ruma"
+  },
+  {
+   "id": "103",
+   "district_id": "11",
+   "name": "Thanchi"
+  },
+  {
+   "id": "266",
+   "district_id": "35",
+   "name": "Amtali"
+  },
+  {
+   "id": "269",
+   "district_id": "35",
+   "name": "Bamna"
+  },
+  {
+   "id": "267",
+   "district_id": "35",
+   "name": "Barguna Sadar"
+  },
+  {
+   "id": "268",
+   "district_id": "35",
+   "name": "Betagi"
+  },
+  {
+   "id": "270",
+   "district_id": "35",
+   "name": "Patharghata"
+  },
+  {
+   "id": "271",
+   "district_id": "35",
+   "name": "Taltali"
+  },
+  {
+   "id": "255",
+   "district_id": "33",
+   "name": "Agailjhara"
+  },
+  {
+   "id": "251",
+   "district_id": "33",
+   "name": "Babuganj"
+  },
+  {
+   "id": "250",
+   "district_id": "33",
+   "name": "Bakerganj"
+  },
+  {
+   "id": "253",
+   "district_id": "33",
+   "name": "Banaripara"
+  },
+  {
+   "id": "249",
+   "district_id": "33",
+   "name": "Barishal Sadar (Kotwali)"
+  },
+  {
+   "id": "254",
+   "district_id": "33",
+   "name": "Gaurnadi"
+  },
+  {
+   "id": "258",
+   "district_id": "33",
+   "name": "Hijla"
+  },
+  {
+   "id": "256",
+   "district_id": "33",
+   "name": "Mehendiganj"
+  },
+  {
+   "id": "257",
+   "district_id": "33",
+   "name": "Muladi"
+  },
+  {
+   "id": "252",
+   "district_id": "33",
+   "name": "Ujirpur"
+  },
+  {
+   "id": "259",
+   "district_id": "34",
+   "name": "Bhola Sadar"
+  },
+  {
+   "id": "260",
+   "district_id": "34",
+   "name": "Borhanuddin"
+  },
+  {
+   "id": "261",
+   "district_id": "34",
+   "name": "Charfasson"
+  },
+  {
+   "id": "262",
+   "district_id": "34",
+   "name": "Daulatkhan"
+  },
+  {
+   "id": "265",
+   "district_id": "34",
+   "name": "Lalmohan"
+  },
+  {
+   "id": "263",
+   "district_id": "34",
+   "name": "Monpura"
+  },
+  {
+   "id": "264",
+   "district_id": "34",
+   "name": "Tazumuddin"
+  },
+  {
+   "id": "127",
+   "district_id": "14",
+   "name": "Adamdighi"
+  },
+  {
+   "id": "123",
+   "district_id": "14",
+   "name": "Bogura Sadar"
+  },
+  {
+   "id": "130",
+   "district_id": "14",
+   "name": "Dhunat"
+  },
+  {
+   "id": "126",
+   "district_id": "14",
+   "name": "Dupchachia"
+  },
+  {
+   "id": "131",
+   "district_id": "14",
+   "name": "Gabtali"
+  },
+  {
+   "id": "122",
+   "district_id": "14",
+   "name": "Kahaloo"
+  },
+  {
+   "id": "128",
+   "district_id": "14",
+   "name": "Nandigram"
+  },
+  {
+   "id": "124",
+   "district_id": "14",
+   "name": "Sariakandi"
+  },
+  {
+   "id": "125",
+   "district_id": "14",
+   "name": "Shajahanpur"
+  },
+  {
+   "id": "132",
+   "district_id": "14",
+   "name": "Sherpur"
+  },
+  {
+   "id": "133",
+   "district_id": "14",
+   "name": "Shibganj"
+  },
+  {
+   "id": "129",
+   "district_id": "14",
+   "name": "Sonatala"
+  },
+  {
+   "id": "29",
+   "district_id": "3",
+   "name": "Akhaura"
+  },
+  {
+   "id": "28",
+   "district_id": "3",
+   "name": "Ashuganj"
+  },
+  {
+   "id": "31",
+   "district_id": "3",
+   "name": "Banchharampur"
+  },
+  {
+   "id": "32",
+   "district_id": "3",
+   "name": "Bijoynagar"
+  },
+  {
+   "id": "24",
+   "district_id": "3",
+   "name": "Brahmanbaria Sadar"
+  },
+  {
+   "id": "25",
+   "district_id": "3",
+   "name": "Kasba"
+  },
+  {
+   "id": "30",
+   "district_id": "3",
+   "name": "Nabinagar"
+  },
+  {
+   "id": "26",
+   "district_id": "3",
+   "name": "Nasirnagar"
+  },
+  {
+   "id": "27",
+   "district_id": "3",
+   "name": "Sarail"
+  },
+  {
+   "id": "55",
+   "district_id": "6",
+   "name": "Chandpur Sadar"
+  },
+  {
+   "id": "59",
+   "district_id": "6",
+   "name": "Faridganj"
+  },
+  {
+   "id": "52",
+   "district_id": "6",
+   "name": "Haimchar"
+  },
+  {
+   "id": "57",
+   "district_id": "6",
+   "name": "Hajiganj"
+  },
+  {
+   "id": "53",
+   "district_id": "6",
+   "name": "Kachua"
+  },
+  {
+   "id": "56",
+   "district_id": "6",
+   "name": "Matlab Dakkhin"
+  },
+  {
+   "id": "58",
+   "district_id": "6",
+   "name": "Matlab Uttar"
+  },
+  {
+   "id": "54",
+   "district_id": "6",
+   "name": "Shahrasti"
+  },
+  {
+   "id": "158",
+   "district_id": "18",
+   "name": "Bholahat"
+  },
+  {
+   "id": "155",
+   "district_id": "18",
+   "name": "Chapainawabganj Sadar"
+  },
+  {
+   "id": "156",
+   "district_id": "18",
+   "name": "Gomastapur"
+  },
+  {
+   "id": "157",
+   "district_id": "18",
+   "name": "Nachole"
+  },
+  {
+   "id": "159",
+   "district_id": "18",
+   "name": "Shibganj"
+  },
+  {
+   "id": "72",
+   "district_id": "8",
+   "name": "Anwara"
+  },
+  {
+   "id": "70",
+   "district_id": "8",
+   "name": "Banshkhali"
+  },
+  {
+   "id": "71",
+   "district_id": "8",
+   "name": "Boalkhali"
+  },
+  {
+   "id": "73",
+   "district_id": "8",
+   "name": "Chandanaish"
+  },
+  {
+   "id": "77",
+   "district_id": "8",
+   "name": "Fatikchhari"
+  },
+  {
+   "id": "76",
+   "district_id": "8",
+   "name": "Hathazari"
+  },
+  {
+   "id": "79",
+   "district_id": "8",
+   "name": "Karnaphuli"
+  },
+  {
+   "id": "75",
+   "district_id": "8",
+   "name": "Lohagara"
+  },
+  {
+   "id": "67",
+   "district_id": "8",
+   "name": "Mirsarai"
+  },
+  {
+   "id": "68",
+   "district_id": "8",
+   "name": "Patiya"
+  },
+  {
+   "id": "65",
+   "district_id": "8",
+   "name": "Rangunia"
+  },
+  {
+   "id": "78",
+   "district_id": "8",
+   "name": "Raozan"
+  },
+  {
+   "id": "69",
+   "district_id": "8",
+   "name": "Sandwip"
+  },
+  {
+   "id": "74",
+   "district_id": "8",
+   "name": "Satkania"
+  },
+  {
+   "id": "66",
+   "district_id": "8",
+   "name": "Sitakunda"
+  },
+  {
+   "id": "193",
+   "district_id": "24",
+   "name": "Alamdanga"
+  },
+  {
+   "id": "192",
+   "district_id": "24",
+   "name": "Chuadanga Sadar"
+  },
+  {
+   "id": "194",
+   "district_id": "24",
+   "name": "Damurhuda"
+  },
+  {
+   "id": "195",
+   "district_id": "24",
+   "name": "Jibannagar"
+  },
+  {
+   "id": "81",
+   "district_id": "9",
+   "name": "Chakaria"
+  },
+  {
+   "id": "80",
+   "district_id": "9",
+   "name": "Coxs Bazar Sadar"
+  },
+  {
+   "id": "492",
+   "district_id": "9",
+   "name": "Eidgaon"
+  },
+  {
+   "id": "82",
+   "district_id": "9",
+   "name": "Kutubdia"
+  },
+  {
+   "id": "84",
+   "district_id": "9",
+   "name": "Maheshkhali"
+  },
+  {
+   "id": "85",
+   "district_id": "9",
+   "name": "Pekua"
+  },
+  {
+   "id": "86",
+   "district_id": "9",
+   "name": "Ramu"
+  },
+  {
+   "id": "87",
+   "district_id": "9",
+   "name": "Teknaf"
+  },
+  {
+   "id": "83",
+   "district_id": "9",
+   "name": "Ukhia"
+  },
+  {
+   "id": "11",
+   "district_id": "1",
+   "name": "Adarsha Sadar"
+  },
+  {
+   "id": "2",
+   "district_id": "1",
+   "name": "Barura"
+  },
+  {
+   "id": "3",
+   "district_id": "1",
+   "name": "Brahmanpara"
+  },
+  {
+   "id": "16",
+   "district_id": "1",
+   "name": "Burichang"
+  },
+  {
+   "id": "4",
+   "district_id": "1",
+   "name": "Chandina"
+  },
+  {
+   "id": "5",
+   "district_id": "1",
+   "name": "Chauddagram"
+  },
+  {
+   "id": "6",
+   "district_id": "1",
+   "name": "Daudkandi"
+  },
+  {
+   "id": "1",
+   "district_id": "1",
+   "name": "Debidwar"
+  },
+  {
+   "id": "7",
+   "district_id": "1",
+   "name": "Homna"
+  },
+  {
+   "id": "8",
+   "district_id": "1",
+   "name": "Laksam"
+  },
+  {
+   "id": "17",
+   "district_id": "1",
+   "name": "Lalmai"
+  },
+  {
+   "id": "13",
+   "district_id": "1",
+   "name": "Manoharganj"
+  },
+  {
+   "id": "12",
+   "district_id": "1",
+   "name": "Meghna"
+  },
+  {
+   "id": "9",
+   "district_id": "1",
+   "name": "Muradnagar"
+  },
+  {
+   "id": "10",
+   "district_id": "1",
+   "name": "Nangalkot"
+  },
+  {
+   "id": "14",
+   "district_id": "1",
+   "name": "Sadar Dakkhin"
+  },
+  {
+   "id": "15",
+   "district_id": "1",
+   "name": "Titas"
+  },
+  {
+   "id": "366",
+   "district_id": "47",
+   "name": "Dhamrai"
+  },
+  {
+   "id": "369",
+   "district_id": "47",
+   "name": "Dohar"
+  },
+  {
+   "id": "367",
+   "district_id": "47",
+   "name": "Keraniganj"
+  },
+  {
+   "id": "368",
+   "district_id": "47",
+   "name": "Nawabganj"
+  },
+  {
+   "id": "365",
+   "district_id": "47",
+   "name": "Savar"
+  },
+  {
+   "id": "407",
+   "district_id": "54",
+   "name": "Birampur"
+  },
+  {
+   "id": "405",
+   "district_id": "54",
+   "name": "Birganj"
+  },
+  {
+   "id": "415",
+   "district_id": "54",
+   "name": "Birol"
+  },
+  {
+   "id": "409",
+   "district_id": "54",
+   "name": "Bochaganj"
+  },
+  {
+   "id": "416",
+   "district_id": "54",
+   "name": "Chirirbandar"
+  },
+  {
+   "id": "412",
+   "district_id": "54",
+   "name": "Dinajpur Sadar"
+  },
+  {
+   "id": "411",
+   "district_id": "54",
+   "name": "Fulbari"
+  },
+  {
+   "id": "406",
+   "district_id": "54",
+   "name": "Ghoraghat"
+  },
+  {
+   "id": "413",
+   "district_id": "54",
+   "name": "Hakimpur"
+  },
+  {
+   "id": "410",
+   "district_id": "54",
+   "name": "Kaharole"
+  },
+  {
+   "id": "414",
+   "district_id": "54",
+   "name": "Khansama"
+  },
+  {
+   "id": "404",
+   "district_id": "54",
+   "name": "Nababganj"
+  },
+  {
+   "id": "408",
+   "district_id": "54",
+   "name": "Parbatipur"
+  },
+  {
+   "id": "391",
+   "district_id": "52",
+   "name": "Alfadanga"
+  },
+  {
+   "id": "395",
+   "district_id": "52",
+   "name": "Bhanga"
+  },
+  {
+   "id": "392",
+   "district_id": "52",
+   "name": "Boalmari"
+  },
+  {
+   "id": "396",
+   "district_id": "52",
+   "name": "Char Bhadrasan"
+  },
+  {
+   "id": "390",
+   "district_id": "52",
+   "name": "Faridpur Sadar"
+  },
+  {
+   "id": "397",
+   "district_id": "52",
+   "name": "Madhukhali"
+  },
+  {
+   "id": "394",
+   "district_id": "52",
+   "name": "Nagarkanda"
+  },
+  {
+   "id": "393",
+   "district_id": "52",
+   "name": "Sadarpur"
+  },
+  {
+   "id": "398",
+   "district_id": "52",
+   "name": "Saltha"
+  },
+  {
+   "id": "18",
+   "district_id": "2",
+   "name": "Chhagalnaiya"
+  },
+  {
+   "id": "23",
+   "district_id": "2",
+   "name": "Daganbhuiyan"
+  },
+  {
+   "id": "19",
+   "district_id": "2",
+   "name": "Feni Sadar"
+  },
+  {
+   "id": "21",
+   "district_id": "2",
+   "name": "Fulgazi"
+  },
+  {
+   "id": "22",
+   "district_id": "2",
+   "name": "Parashuram"
+  },
+  {
+   "id": "20",
+   "district_id": "2",
+   "name": "Sonagazi"
+  },
+  {
+   "id": "434",
+   "district_id": "57",
+   "name": "Fulchhari"
+  },
+  {
+   "id": "429",
+   "district_id": "57",
+   "name": "Gaibandha Sadar"
+  },
+  {
+   "id": "432",
+   "district_id": "57",
+   "name": "Gobindaganj"
+  },
+  {
+   "id": "430",
+   "district_id": "57",
+   "name": "Palashbari"
+  },
+  {
+   "id": "428",
+   "district_id": "57",
+   "name": "Sadullapur"
+  },
+  {
+   "id": "431",
+   "district_id": "57",
+   "name": "Saghata"
+  },
+  {
+   "id": "433",
+   "district_id": "57",
+   "name": "Sundarganj"
+  },
+  {
+   "id": "320",
+   "district_id": "41",
+   "name": "Gazipur Sadar"
+  },
+  {
+   "id": "318",
+   "district_id": "41",
+   "name": "Kaliakair"
+  },
+  {
+   "id": "317",
+   "district_id": "41",
+   "name": "Kaliganj"
+  },
+  {
+   "id": "319",
+   "district_id": "41",
+   "name": "Kapasia"
+  },
+  {
+   "id": "321",
+   "district_id": "41",
+   "name": "Sreepur"
+  },
+  {
+   "id": "385",
+   "district_id": "51",
+   "name": "Gopalganj Sadar"
+  },
+  {
+   "id": "386",
+   "district_id": "51",
+   "name": "Kashiani"
+  },
+  {
+   "id": "388",
+   "district_id": "51",
+   "name": "Kotalipara"
+  },
+  {
+   "id": "389",
+   "district_id": "51",
+   "name": "Muksudpur"
+  },
+  {
+   "id": "387",
+   "district_id": "51",
+   "name": "Tungipara"
+  },
+  {
+   "id": "294",
+   "district_id": "38",
+   "name": "Ajmiriganj"
+  },
+  {
+   "id": "293",
+   "district_id": "38",
+   "name": "Bahubal"
+  },
+  {
+   "id": "295",
+   "district_id": "38",
+   "name": "Baniachong"
+  },
+  {
+   "id": "297",
+   "district_id": "38",
+   "name": "Chunarughat"
+  },
+  {
+   "id": "298",
+   "district_id": "38",
+   "name": "Habiganj Sadar"
+  },
+  {
+   "id": "296",
+   "district_id": "38",
+   "name": "Lakhai"
+  },
+  {
+   "id": "299",
+   "district_id": "38",
+   "name": "Madhabpur"
+  },
+  {
+   "id": "292",
+   "district_id": "38",
+   "name": "Nabiganj"
+  },
+  {
+   "id": "495",
+   "district_id": "38",
+   "name": "Shayestaganj"
+  },
+  {
+   "id": "481",
+   "district_id": "63",
+   "name": "Bakshiganj"
+  },
+  {
+   "id": "478",
+   "district_id": "63",
+   "name": "Dewanganj"
+  },
+  {
+   "id": "477",
+   "district_id": "63",
+   "name": "Islampur"
+  },
+  {
+   "id": "475",
+   "district_id": "63",
+   "name": "Jamalpur Sadar"
+  },
+  {
+   "id": "480",
+   "district_id": "63",
+   "name": "Madarganj"
+  },
+  {
+   "id": "476",
+   "district_id": "63",
+   "name": "Melandaha"
+  },
+  {
+   "id": "479",
+   "district_id": "63",
+   "name": "Sarishabari"
+  },
+  {
+   "id": "172",
+   "district_id": "20",
+   "name": "Abhaynagar"
+  },
+  {
+   "id": "173",
+   "district_id": "20",
+   "name": "Bagharpara"
+  },
+  {
+   "id": "174",
+   "district_id": "20",
+   "name": "Chaugachha"
+  },
+  {
+   "id": "177",
+   "district_id": "20",
+   "name": "Jashore Sadar"
+  },
+  {
+   "id": "175",
+   "district_id": "20",
+   "name": "Jhikargachha"
+  },
+  {
+   "id": "176",
+   "district_id": "20",
+   "name": "Keshabpur"
+  },
+  {
+   "id": "171",
+   "district_id": "20",
+   "name": "Manirampur"
+  },
+  {
+   "id": "178",
+   "district_id": "20",
+   "name": "Sharsha"
+  },
+  {
+   "id": "230",
+   "district_id": "30",
+   "name": "Jhalokathi Sadar"
+  },
+  {
+   "id": "231",
+   "district_id": "30",
+   "name": "Kanthalia"
+  },
+  {
+   "id": "232",
+   "district_id": "30",
+   "name": "Nalchhity"
+  },
+  {
+   "id": "233",
+   "district_id": "30",
+   "name": "Rajapur"
+  },
+  {
+   "id": "226",
+   "district_id": "29",
+   "name": "Harinakundu"
+  },
+  {
+   "id": "224",
+   "district_id": "29",
+   "name": "Jhenaidah Sadar"
+  },
+  {
+   "id": "227",
+   "district_id": "29",
+   "name": "Kaliganj"
+  },
+  {
+   "id": "228",
+   "district_id": "29",
+   "name": "Kotchandpur"
+  },
+  {
+   "id": "229",
+   "district_id": "29",
+   "name": "Maheshpur"
+  },
+  {
+   "id": "225",
+   "district_id": "29",
+   "name": "Shailkupa"
+  },
+  {
+   "id": "150",
+   "district_id": "17",
+   "name": "Akkelpur"
+  },
+  {
+   "id": "154",
+   "district_id": "17",
+   "name": "Joypurhat Sadar"
+  },
+  {
+   "id": "151",
+   "district_id": "17",
+   "name": "Kalai"
+  },
+  {
+   "id": "152",
+   "district_id": "17",
+   "name": "Khetlal"
+  },
+  {
+   "id": "153",
+   "district_id": "17",
+   "name": "Panchbibi"
+  },
+  {
+   "id": "89",
+   "district_id": "10",
+   "name": "Dighinala"
+  },
+  {
+   "id": "96",
+   "district_id": "10",
+   "name": "Guimara"
+  },
+  {
+   "id": "88",
+   "district_id": "10",
+   "name": "Khagrachhari Sadar"
+  },
+  {
+   "id": "91",
+   "district_id": "10",
+   "name": "Lakkhichhari"
+  },
+  {
+   "id": "92",
+   "district_id": "10",
+   "name": "Mahalchhari"
+  },
+  {
+   "id": "93",
+   "district_id": "10",
+   "name": "Manikchhari"
+  },
+  {
+   "id": "95",
+   "district_id": "10",
+   "name": "Matiranga"
+  },
+  {
+   "id": "90",
+   "district_id": "10",
+   "name": "Panchhari"
+  },
+  {
+   "id": "94",
+   "district_id": "10",
+   "name": "Ramgarh"
+  },
+  {
+   "id": "212",
+   "district_id": "27",
+   "name": "Batiaghata"
+  },
+  {
+   "id": "213",
+   "district_id": "27",
+   "name": "Dacope"
+  },
+  {
+   "id": "208",
+   "district_id": "27",
+   "name": "Dighalia"
+  },
+  {
+   "id": "211",
+   "district_id": "27",
+   "name": "Dumuria"
+  },
+  {
+   "id": "214",
+   "district_id": "27",
+   "name": "Koyra"
+  },
+  {
+   "id": "206",
+   "district_id": "27",
+   "name": "Paikgachha"
+  },
+  {
+   "id": "207",
+   "district_id": "27",
+   "name": "Phultala"
+  },
+  {
+   "id": "209",
+   "district_id": "27",
+   "name": "Rupsa"
+  },
+  {
+   "id": "210",
+   "district_id": "27",
+   "name": "Terokhada"
+  },
+  {
+   "id": "355",
+   "district_id": "45",
+   "name": "Austagram"
+  },
+  {
+   "id": "354",
+   "district_id": "45",
+   "name": "Bajitpur"
+  },
+  {
+   "id": "347",
+   "district_id": "45",
+   "name": "Bhairab"
+  },
+  {
+   "id": "349",
+   "district_id": "45",
+   "name": "Hossainpur"
+  },
+  {
+   "id": "345",
+   "district_id": "45",
+   "name": "Itna"
+  },
+  {
+   "id": "353",
+   "district_id": "45",
+   "name": "Karimganj"
+  },
+  {
+   "id": "346",
+   "district_id": "45",
+   "name": "Katiadi"
+  },
+  {
+   "id": "352",
+   "district_id": "45",
+   "name": "Kishoreganj Sadar"
+  },
+  {
+   "id": "351",
+   "district_id": "45",
+   "name": "Kuliarchar"
+  },
+  {
+   "id": "356",
+   "district_id": "45",
+   "name": "Mithamain"
+  },
+  {
+   "id": "357",
+   "district_id": "45",
+   "name": "Nikli"
+  },
+  {
+   "id": "350",
+   "district_id": "45",
+   "name": "Pakundia"
+  },
+  {
+   "id": "348",
+   "district_id": "45",
+   "name": "Tarail"
+  },
+  {
+   "id": "450",
+   "district_id": "60",
+   "name": "Bhurungamari"
+  },
+  {
+   "id": "454",
+   "district_id": "60",
+   "name": "Chilmari"
+  },
+  {
+   "id": "448",
+   "district_id": "60",
+   "name": "Kurigram Sadar"
+  },
+  {
+   "id": "449",
+   "district_id": "60",
+   "name": "Nageshwari"
+  },
+  {
+   "id": "451",
+   "district_id": "60",
+   "name": "Phulbari"
+  },
+  {
+   "id": "452",
+   "district_id": "60",
+   "name": "Rajarhat"
+  },
+  {
+   "id": "456",
+   "district_id": "60",
+   "name": "Rajibpur"
+  },
+  {
+   "id": "455",
+   "district_id": "60",
+   "name": "Roumari"
+  },
+  {
+   "id": "453",
+   "district_id": "60",
+   "name": "Ulipur"
+  },
+  {
+   "id": "201",
+   "district_id": "25",
+   "name": "Bheramara"
+  },
+  {
+   "id": "200",
+   "district_id": "25",
+   "name": "Daulatpur"
+  },
+  {
+   "id": "198",
+   "district_id": "25",
+   "name": "Khoksa"
+  },
+  {
+   "id": "197",
+   "district_id": "25",
+   "name": "Kumarkhali"
+  },
+  {
+   "id": "196",
+   "district_id": "25",
+   "name": "Kushtia Sadar"
+  },
+  {
+   "id": "199",
+   "district_id": "25",
+   "name": "Mirpur"
+  },
+  {
+   "id": "61",
+   "district_id": "7",
+   "name": "Kamalnagar"
+  },
+  {
+   "id": "60",
+   "district_id": "7",
+   "name": "Lakshmipur Sadar"
+  },
+  {
+   "id": "62",
+   "district_id": "7",
+   "name": "Raipur"
+  },
+  {
+   "id": "64",
+   "district_id": "7",
+   "name": "Ramganj"
+  },
+  {
+   "id": "63",
+   "district_id": "7",
+   "name": "Ramgati"
+  },
+  {
+   "id": "421",
+   "district_id": "55",
+   "name": "Aditmari"
+  },
+  {
+   "id": "419",
+   "district_id": "55",
+   "name": "Hatibandha"
+  },
+  {
+   "id": "418",
+   "district_id": "55",
+   "name": "Kaliganj"
+  },
+  {
+   "id": "417",
+   "district_id": "55",
+   "name": "Lalmonirhat Sadar"
+  },
+  {
+   "id": "420",
+   "district_id": "55",
+   "name": "Patgram"
+  },
+  {
+   "id": "494",
+   "district_id": "50",
+   "name": "Dasar"
+  },
+  {
+   "id": "383",
+   "district_id": "50",
+   "name": "Kalkini"
+  },
+  {
+   "id": "381",
+   "district_id": "50",
+   "name": "Madaripur Sadar"
+  },
+  {
+   "id": "384",
+   "district_id": "50",
+   "name": "Rajoir"
+  },
+  {
+   "id": "382",
+   "district_id": "50",
+   "name": "Shibchar"
+  },
+  {
+   "id": "204",
+   "district_id": "26",
+   "name": "Magura Sadar"
+  },
+  {
+   "id": "205",
+   "district_id": "26",
+   "name": "Mohammadpur"
+  },
+  {
+   "id": "202",
+   "district_id": "26",
+   "name": "Shalikha"
+  },
+  {
+   "id": "203",
+   "district_id": "26",
+   "name": "Sreepur"
+  },
+  {
+   "id": "363",
+   "district_id": "46",
+   "name": "Daulatpur"
+  },
+  {
+   "id": "361",
+   "district_id": "46",
+   "name": "Ghior"
+  },
+  {
+   "id": "358",
+   "district_id": "46",
+   "name": "Harirampur"
+  },
+  {
+   "id": "360",
+   "district_id": "46",
+   "name": "Manikganj Sadar"
+  },
+  {
+   "id": "359",
+   "district_id": "46",
+   "name": "Saturia"
+  },
+  {
+   "id": "362",
+   "district_id": "46",
+   "name": "Shibalay"
+  },
+  {
+   "id": "364",
+   "district_id": "46",
+   "name": "Singair"
+  },
+  {
+   "id": "188",
+   "district_id": "22",
+   "name": "Gangni"
+  },
+  {
+   "id": "187",
+   "district_id": "22",
+   "name": "Meherpur Sadar"
+  },
+  {
+   "id": "186",
+   "district_id": "22",
+   "name": "Mujibnagar"
+  },
+  {
+   "id": "285",
+   "district_id": "37",
+   "name": "Baralekha"
+  },
+  {
+   "id": "291",
+   "district_id": "37",
+   "name": "Juri"
+  },
+  {
+   "id": "286",
+   "district_id": "37",
+   "name": "Kamalganj"
+  },
+  {
+   "id": "287",
+   "district_id": "37",
+   "name": "Kulaura"
+  },
+  {
+   "id": "288",
+   "district_id": "37",
+   "name": "Moulvibazar Sadar"
+  },
+  {
+   "id": "289",
+   "district_id": "37",
+   "name": "Rajnagar"
+  },
+  {
+   "id": "290",
+   "district_id": "37",
+   "name": "Sreemangal"
+  },
+  {
+   "id": "374",
+   "district_id": "48",
+   "name": "Gazaria"
+  },
+  {
+   "id": "373",
+   "district_id": "48",
+   "name": "Louhajang"
+  },
+  {
+   "id": "370",
+   "district_id": "48",
+   "name": "Munshiganj Sadar"
+  },
+  {
+   "id": "372",
+   "district_id": "48",
+   "name": "Sirajdikhan"
+  },
+  {
+   "id": "371",
+   "district_id": "48",
+   "name": "Sreenagar"
+  },
+  {
+   "id": "375",
+   "district_id": "48",
+   "name": "Tongibari"
+  },
+  {
+   "id": "464",
+   "district_id": "62",
+   "name": "Bhaluka"
+  },
+  {
+   "id": "467",
+   "district_id": "62",
+   "name": "Dhobaura"
+  },
+  {
+   "id": "462",
+   "district_id": "62",
+   "name": "Fulbaria"
+  },
+  {
+   "id": "468",
+   "district_id": "62",
+   "name": "Fulpur"
+  },
+  {
+   "id": "471",
+   "district_id": "62",
+   "name": "Gafargaon"
+  },
+  {
+   "id": "470",
+   "district_id": "62",
+   "name": "Gouripur"
+  },
+  {
+   "id": "469",
+   "district_id": "62",
+   "name": "Haluaghat"
+  },
+  {
+   "id": "472",
+   "district_id": "62",
+   "name": "Ishwarganj"
+  },
+  {
+   "id": "465",
+   "district_id": "62",
+   "name": "Muktagachha"
+  },
+  {
+   "id": "466",
+   "district_id": "62",
+   "name": "Mymensingh Sadar"
+  },
+  {
+   "id": "473",
+   "district_id": "62",
+   "name": "Nandail"
+  },
+  {
+   "id": "474",
+   "district_id": "62",
+   "name": "Tarakanda"
+  },
+  {
+   "id": "463",
+   "district_id": "62",
+   "name": "Trishal"
+  },
+  {
+   "id": "166",
+   "district_id": "19",
+   "name": "Atrai"
+  },
+  {
+   "id": "161",
+   "district_id": "19",
+   "name": "Badalgachhi"
+  },
+  {
+   "id": "163",
+   "district_id": "19",
+   "name": "Dhamoirhat"
+  },
+  {
+   "id": "160",
+   "district_id": "19",
+   "name": "Mahadebpur"
+  },
+  {
+   "id": "165",
+   "district_id": "19",
+   "name": "Manda"
+  },
+  {
+   "id": "168",
+   "district_id": "19",
+   "name": "Naogaon Sadar"
+  },
+  {
+   "id": "164",
+   "district_id": "19",
+   "name": "Niamatpur"
+  },
+  {
+   "id": "162",
+   "district_id": "19",
+   "name": "Patnitala"
+  },
+  {
+   "id": "169",
+   "district_id": "19",
+   "name": "Porsha"
+  },
+  {
+   "id": "167",
+   "district_id": "19",
+   "name": "Raninagar"
+  },
+  {
+   "id": "170",
+   "district_id": "19",
+   "name": "Sapahar"
+  },
+  {
+   "id": "191",
+   "district_id": "23",
+   "name": "Kalia"
+  },
+  {
+   "id": "190",
+   "district_id": "23",
+   "name": "Lohagara"
+  },
+  {
+   "id": "189",
+   "district_id": "23",
+   "name": "Narail Sadar"
+  },
+  {
+   "id": "328",
+   "district_id": "43",
+   "name": "Araihazar"
+  },
+  {
+   "id": "329",
+   "district_id": "43",
+   "name": "Bandar"
+  },
+  {
+   "id": "330",
+   "district_id": "43",
+   "name": "Narayanganj Sadar"
+  },
+  {
+   "id": "331",
+   "district_id": "43",
+   "name": "Rupganj"
+  },
+  {
+   "id": "332",
+   "district_id": "43",
+   "name": "Sonargaon"
+  },
+  {
+   "id": "311",
+   "district_id": "40",
+   "name": "Belabo"
+  },
+  {
+   "id": "312",
+   "district_id": "40",
+   "name": "Manohardi"
+  },
+  {
+   "id": "313",
+   "district_id": "40",
+   "name": "Narsingdi Sadar"
+  },
+  {
+   "id": "314",
+   "district_id": "40",
+   "name": "Palash"
+  },
+  {
+   "id": "315",
+   "district_id": "40",
+   "name": "Raipura"
+  },
+  {
+   "id": "316",
+   "district_id": "40",
+   "name": "Shibpur"
+  },
+  {
+   "id": "146",
+   "district_id": "16",
+   "name": "Bagatipara"
+  },
+  {
+   "id": "145",
+   "district_id": "16",
+   "name": "Baraigram"
+  },
+  {
+   "id": "148",
+   "district_id": "16",
+   "name": "Gurudaspur"
+  },
+  {
+   "id": "147",
+   "district_id": "16",
+   "name": "Lalpur"
+  },
+  {
+   "id": "149",
+   "district_id": "16",
+   "name": "Naldanga"
+  },
+  {
+   "id": "143",
+   "district_id": "16",
+   "name": "Natore Sadar"
+  },
+  {
+   "id": "144",
+   "district_id": "16",
+   "name": "Singra"
+  },
+  {
+   "id": "485",
+   "district_id": "64",
+   "name": "Atpara"
+  },
+  {
+   "id": "482",
+   "district_id": "64",
+   "name": "Barhatta"
+  },
+  {
+   "id": "483",
+   "district_id": "64",
+   "name": "Durgapur"
+  },
+  {
+   "id": "488",
+   "district_id": "64",
+   "name": "Kalmakanda"
+  },
+  {
+   "id": "484",
+   "district_id": "64",
+   "name": "Kendua"
+  },
+  {
+   "id": "487",
+   "district_id": "64",
+   "name": "Khaliajuri"
+  },
+  {
+   "id": "486",
+   "district_id": "64",
+   "name": "Madan"
+  },
+  {
+   "id": "489",
+   "district_id": "64",
+   "name": "Mohanganj"
+  },
+  {
+   "id": "491",
+   "district_id": "64",
+   "name": "Netrakona Sadar"
+  },
+  {
+   "id": "490",
+   "district_id": "64",
+   "name": "Purbadhala"
+  },
+  {
+   "id": "424",
+   "district_id": "56",
+   "name": "Dimla"
+  },
+  {
+   "id": "423",
+   "district_id": "56",
+   "name": "Domar"
+  },
+  {
+   "id": "425",
+   "district_id": "56",
+   "name": "Jaldhaka"
+  },
+  {
+   "id": "426",
+   "district_id": "56",
+   "name": "Kishoreganj"
+  },
+  {
+   "id": "427",
+   "district_id": "56",
+   "name": "Nilphamari Sadar"
+  },
+  {
+   "id": "422",
+   "district_id": "56",
+   "name": "Saidpur"
+  },
+  {
+   "id": "45",
+   "district_id": "5",
+   "name": "Begumganj"
+  },
+  {
+   "id": "50",
+   "district_id": "5",
+   "name": "Chatkhil"
+  },
+  {
+   "id": "44",
+   "district_id": "5",
+   "name": "Companiganj"
+  },
+  {
+   "id": "46",
+   "district_id": "5",
+   "name": "Hatiya"
+  },
+  {
+   "id": "48",
+   "district_id": "5",
+   "name": "Kabirhat"
+  },
+  {
+   "id": "43",
+   "district_id": "5",
+   "name": "Noakhali Sadar"
+  },
+  {
+   "id": "49",
+   "district_id": "5",
+   "name": "Senbag"
+  },
+  {
+   "id": "51",
+   "district_id": "5",
+   "name": "Sonaimuri"
+  },
+  {
+   "id": "47",
+   "district_id": "5",
+   "name": "Subarnachar"
+  },
+  {
+   "id": "118",
+   "district_id": "13",
+   "name": "Atgharia"
+  },
+  {
+   "id": "117",
+   "district_id": "13",
+   "name": "Bera"
+  },
+  {
+   "id": "115",
+   "district_id": "13",
+   "name": "Bhangura"
+  },
+  {
+   "id": "119",
+   "district_id": "13",
+   "name": "Chatmohar"
+  },
+  {
+   "id": "121",
+   "district_id": "13",
+   "name": "Faridpur"
+  },
+  {
+   "id": "114",
+   "district_id": "13",
+   "name": "Ishwardi"
+  },
+  {
+   "id": "116",
+   "district_id": "13",
+   "name": "Pabna Sadar"
+  },
+  {
+   "id": "120",
+   "district_id": "13",
+   "name": "Santhia"
+  },
+  {
+   "id": "113",
+   "district_id": "13",
+   "name": "Sujanagar"
+  },
+  {
+   "id": "402",
+   "district_id": "53",
+   "name": "Atowari"
+  },
+  {
+   "id": "401",
+   "district_id": "53",
+   "name": "Boda"
+  },
+  {
+   "id": "400",
+   "district_id": "53",
+   "name": "Debiganj"
+  },
+  {
+   "id": "399",
+   "district_id": "53",
+   "name": "Panchagarh Sadar"
+  },
+  {
+   "id": "403",
+   "district_id": "53",
+   "name": "Tentulia"
+  },
+  {
+   "id": "234",
+   "district_id": "31",
+   "name": "Bauphal"
+  },
+  {
+   "id": "237",
+   "district_id": "31",
+   "name": "Dashmina"
+  },
+  {
+   "id": "236",
+   "district_id": "31",
+   "name": "Dumki"
+  },
+  {
+   "id": "240",
+   "district_id": "31",
+   "name": "Galachipa"
+  },
+  {
+   "id": "238",
+   "district_id": "31",
+   "name": "Kalapara"
+  },
+  {
+   "id": "239",
+   "district_id": "31",
+   "name": "Mirzaganj"
+  },
+  {
+   "id": "235",
+   "district_id": "31",
+   "name": "Patuakhali Sadar"
+  },
+  {
+   "id": "241",
+   "district_id": "31",
+   "name": "Rangabali"
+  },
+  {
+   "id": "246",
+   "district_id": "32",
+   "name": "Bhandaria"
+  },
+  {
+   "id": "245",
+   "district_id": "32",
+   "name": "Indurkani"
+  },
+  {
+   "id": "244",
+   "district_id": "32",
+   "name": "Kawkhali"
+  },
+  {
+   "id": "247",
+   "district_id": "32",
+   "name": "Mathbaria"
+  },
+  {
+   "id": "243",
+   "district_id": "32",
+   "name": "Nazirpur"
+  },
+  {
+   "id": "248",
+   "district_id": "32",
+   "name": "Nesarabad (Swarupkathi)"
+  },
+  {
+   "id": "242",
+   "district_id": "32",
+   "name": "Pirojpur Sadar"
+  },
+  {
+   "id": "379",
+   "district_id": "49",
+   "name": "Baliakandi"
+  },
+  {
+   "id": "377",
+   "district_id": "49",
+   "name": "Goalanda"
+  },
+  {
+   "id": "380",
+   "district_id": "49",
+   "name": "Kalukhali"
+  },
+  {
+   "id": "378",
+   "district_id": "49",
+   "name": "Pangsha"
+  },
+  {
+   "id": "376",
+   "district_id": "49",
+   "name": "Rajbari Sadar"
+  },
+  {
+   "id": "139",
+   "district_id": "15",
+   "name": "Bagha"
+  },
+  {
+   "id": "142",
+   "district_id": "15",
+   "name": "Bagmara"
+  },
+  {
+   "id": "137",
+   "district_id": "15",
+   "name": "Charghat"
+  },
+  {
+   "id": "135",
+   "district_id": "15",
+   "name": "Durgapur"
+  },
+  {
+   "id": "140",
+   "district_id": "15",
+   "name": "Godagari"
+  },
+  {
+   "id": "136",
+   "district_id": "15",
+   "name": "Mohanpur"
+  },
+  {
+   "id": "134",
+   "district_id": "15",
+   "name": "Paba"
+  },
+  {
+   "id": "138",
+   "district_id": "15",
+   "name": "Puthia"
+  },
+  {
+   "id": "141",
+   "district_id": "15",
+   "name": "Tanore"
+  },
+  {
+   "id": "36",
+   "district_id": "4",
+   "name": "Baghaichhari"
+  },
+  {
+   "id": "37",
+   "district_id": "4",
+   "name": "Barkal"
+  },
+  {
+   "id": "40",
+   "district_id": "4",
+   "name": "Belaichhari"
+  },
+  {
+   "id": "41",
+   "district_id": "4",
+   "name": "Jurachhari"
+  },
+  {
+   "id": "34",
+   "district_id": "4",
+   "name": "Kaptai"
+  },
+  {
+   "id": "35",
+   "district_id": "4",
+   "name": "Kawkhali"
+  },
+  {
+   "id": "38",
+   "district_id": "4",
+   "name": "Langadu"
+  },
+  {
+   "id": "42",
+   "district_id": "4",
+   "name": "Naniarchar"
+  },
+  {
+   "id": "39",
+   "district_id": "4",
+   "name": "Rajasthali"
+  },
+  {
+   "id": "33",
+   "district_id": "4",
+   "name": "Rangamati Sadar"
+  },
+  {
+   "id": "443",
+   "district_id": "59",
+   "name": "Badarganj"
+  },
+  {
+   "id": "441",
+   "district_id": "59",
+   "name": "Gangachara"
+  },
+  {
+   "id": "446",
+   "district_id": "59",
+   "name": "Kaunia"
+  },
+  {
+   "id": "444",
+   "district_id": "59",
+   "name": "Mithapukur"
+  },
+  {
+   "id": "447",
+   "district_id": "59",
+   "name": "Pirgachha"
+  },
+  {
+   "id": "445",
+   "district_id": "59",
+   "name": "Pirganj"
+  },
+  {
+   "id": "440",
+   "district_id": "59",
+   "name": "Rangpur Sadar"
+  },
+  {
+   "id": "442",
+   "district_id": "59",
+   "name": "Taraganj"
+  },
+  {
+   "id": "179",
+   "district_id": "21",
+   "name": "Ashashuni"
+  },
+  {
+   "id": "180",
+   "district_id": "21",
+   "name": "Debhata"
+  },
+  {
+   "id": "181",
+   "district_id": "21",
+   "name": "Kalaroa"
+  },
+  {
+   "id": "185",
+   "district_id": "21",
+   "name": "Kaliganj"
+  },
+  {
+   "id": "182",
+   "district_id": "21",
+   "name": "Satkhira Sadar"
+  },
+  {
+   "id": "183",
+   "district_id": "21",
+   "name": "Shyamnagar"
+  },
+  {
+   "id": "184",
+   "district_id": "21",
+   "name": "Tala"
+  },
+  {
+   "id": "326",
+   "district_id": "42",
+   "name": "Bhedarganj"
+  },
+  {
+   "id": "327",
+   "district_id": "42",
+   "name": "Damudya"
+  },
+  {
+   "id": "325",
+   "district_id": "42",
+   "name": "Gosairhat"
+  },
+  {
+   "id": "323",
+   "district_id": "42",
+   "name": "Naria"
+  },
+  {
+   "id": "322",
+   "district_id": "42",
+   "name": "Shariatpur Sadar"
+  },
+  {
+   "id": "324",
+   "district_id": "42",
+   "name": "Zajira"
+  },
+  {
+   "id": "461",
+   "district_id": "61",
+   "name": "Jhenaigati"
+  },
+  {
+   "id": "460",
+   "district_id": "61",
+   "name": "Nakla"
+  },
+  {
+   "id": "458",
+   "district_id": "61",
+   "name": "Nalitabari"
+  },
+  {
+   "id": "457",
+   "district_id": "61",
+   "name": "Sherpur Sadar"
+  },
+  {
+   "id": "459",
+   "district_id": "61",
+   "name": "Sreebardi"
+  },
+  {
+   "id": "104",
+   "district_id": "12",
+   "name": "Belkuchi"
+  },
+  {
+   "id": "105",
+   "district_id": "12",
+   "name": "Chouhali"
+  },
+  {
+   "id": "106",
+   "district_id": "12",
+   "name": "Kamarkhanda"
+  },
+  {
+   "id": "107",
+   "district_id": "12",
+   "name": "Kazipur"
+  },
+  {
+   "id": "108",
+   "district_id": "12",
+   "name": "Rayganj"
+  },
+  {
+   "id": "109",
+   "district_id": "12",
+   "name": "Shahjadpur"
+  },
+  {
+   "id": "110",
+   "district_id": "12",
+   "name": "Sirajganj Sadar"
+  },
+  {
+   "id": "111",
+   "district_id": "12",
+   "name": "Tarash"
+  },
+  {
+   "id": "112",
+   "district_id": "12",
+   "name": "Ullapara"
+  },
+  {
+   "id": "302",
+   "district_id": "39",
+   "name": "Bishwambharpur"
+  },
+  {
+   "id": "303",
+   "district_id": "39",
+   "name": "Chhatak"
+  },
+  {
+   "id": "310",
+   "district_id": "39",
+   "name": "Derai"
+  },
+  {
+   "id": "307",
+   "district_id": "39",
+   "name": "Dharmapasha"
+  },
+  {
+   "id": "305",
+   "district_id": "39",
+   "name": "Dowarabazar"
+  },
+  {
+   "id": "304",
+   "district_id": "39",
+   "name": "Jagannathpur"
+  },
+  {
+   "id": "308",
+   "district_id": "39",
+   "name": "Jamalganj"
+  },
+  {
+   "id": "493",
+   "district_id": "39",
+   "name": "Madhyanagar"
+  },
+  {
+   "id": "309",
+   "district_id": "39",
+   "name": "Shalla"
+  },
+  {
+   "id": "301",
+   "district_id": "39",
+   "name": "Shantiganj"
+  },
+  {
+   "id": "300",
+   "district_id": "39",
+   "name": "Sunamganj Sadar"
+  },
+  {
+   "id": "306",
+   "district_id": "39",
+   "name": "Tahirpur"
+  },
+  {
+   "id": "272",
+   "district_id": "36",
+   "name": "Balaganj"
+  },
+  {
+   "id": "273",
+   "district_id": "36",
+   "name": "Beanibazar"
+  },
+  {
+   "id": "274",
+   "district_id": "36",
+   "name": "Bishwanath"
+  },
+  {
+   "id": "275",
+   "district_id": "36",
+   "name": "Companiganj"
+  },
+  {
+   "id": "283",
+   "district_id": "36",
+   "name": "Dakkhin Surma"
+  },
+  {
+   "id": "276",
+   "district_id": "36",
+   "name": "Fenchuganj"
+  },
+  {
+   "id": "277",
+   "district_id": "36",
+   "name": "Golapganj"
+  },
+  {
+   "id": "278",
+   "district_id": "36",
+   "name": "Gowainghat"
+  },
+  {
+   "id": "279",
+   "district_id": "36",
+   "name": "Jaintapur"
+  },
+  {
+   "id": "280",
+   "district_id": "36",
+   "name": "Kanaighat"
+  },
+  {
+   "id": "284",
+   "district_id": "36",
+   "name": "Osmaninagar"
+  },
+  {
+   "id": "281",
+   "district_id": "36",
+   "name": "Sylhet Sadar"
+  },
+  {
+   "id": "282",
+   "district_id": "36",
+   "name": "Zakiganj"
+  },
+  {
+   "id": "333",
+   "district_id": "44",
+   "name": "Basail"
+  },
+  {
+   "id": "334",
+   "district_id": "44",
+   "name": "Bhuanpur"
+  },
+  {
+   "id": "335",
+   "district_id": "44",
+   "name": "Delduar"
+  },
+  {
+   "id": "344",
+   "district_id": "44",
+   "name": "Dhanbari"
+  },
+  {
+   "id": "336",
+   "district_id": "44",
+   "name": "Ghatail"
+  },
+  {
+   "id": "337",
+   "district_id": "44",
+   "name": "Gopalpur"
+  },
+  {
+   "id": "343",
+   "district_id": "44",
+   "name": "Kalihati"
+  },
+  {
+   "id": "338",
+   "district_id": "44",
+   "name": "Madhupur"
+  },
+  {
+   "id": "339",
+   "district_id": "44",
+   "name": "Mirzapur"
+  },
+  {
+   "id": "340",
+   "district_id": "44",
+   "name": "Nagarpur"
+  },
+  {
+   "id": "341",
+   "district_id": "44",
+   "name": "Sakhipur"
+  },
+  {
+   "id": "342",
+   "district_id": "44",
+   "name": "Tangail Sadar"
+  },
+  {
+   "id": "439",
+   "district_id": "58",
+   "name": "Baliadangi"
+  },
+  {
+   "id": "438",
+   "district_id": "58",
+   "name": "Haripur"
+  },
+  {
+   "id": "436",
+   "district_id": "58",
+   "name": "Pirganj"
+  },
+  {
+   "id": "437",
+   "district_id": "58",
+   "name": "Ranishankail"
+  },
+  {
+   "id": "435",
+   "district_id": "58",
+   "name": "Thakurgaon Sadar"
+  }
+ ]
+}
