@@ -13,4 +13,12 @@ function validateContact(body = {}) {
   return { value: { name: name.trim(), email: email.trim(), message: message.trim() } };
 }
 
-module.exports = { validateContact };
+const MESSAGE_STATUSES = ["read", "unread"];
+
+function validateMessageStatus(body = {}) {
+  const status = body?.status;
+  if (!MESSAGE_STATUSES.includes(status)) return { error: "Status must be read or unread." };
+  return { value: status };
+}
+
+module.exports = { validateContact, validateMessageStatus, MESSAGE_STATUSES };

@@ -20,7 +20,7 @@ async function connectDB() {
   baUsersCollection = db.collection("user"); // BetterAuth internal collection
   requestsCollection = db.collection("donationRequests");
   fundingCollection = db.collection("funding");
-  contactsCollection = db.collection("contacts");
+  contactsCollection = db.collection("contactMessages");
   sessionsCollection = db.collection("session");
 
   await usersCollection.createIndex({ email: 1 }, { unique: true, sparse: true });
@@ -31,6 +31,7 @@ async function connectDB() {
   await requestsCollection.createIndex({ requesterEmail: 1, status: 1, createdAt: -1 });
   await requestsCollection.createIndex({ requesterEmail: 1, createdAt: -1 });
   await requestsCollection.createIndex({ createdAt: -1 });
+  await contactsCollection.createIndex({ status: 1, createdAt: -1 });
   try {
     await fundingCollection.createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true });
   } catch (e) {
