@@ -9,7 +9,15 @@ async function recordFromSession(session) {
   const email = session.metadata?.userEmail;
   const amount = session.amount_total != null ? session.amount_total / 100 : Number(session.metadata?.amount || 0);
   const currency = (session.currency || "usd").toLowerCase();
-  if (!email || !(amount > 0) || currency !== "usd") throw new Error("Invalid payment session.");
+  // Both legacy USD and current BDT sessions are recordable; the stored
+  // amount/currency always come from the verified Stripe session itself.
+  if (!email || !(amount > 0) || !["usd", "bdt"].includes(currency)) throw new Error("Invalid payment session.");
+  if (session.amount_total != null && session.metadata?.amount) {
+    const expectedMinor = Math.round(Number(session.metadata.amount) * 100);
+    if (expectedMinor > 0 && session.amount_total !== expectedMinor) {
+      throw new Error("Payment amount does not match the checkout amount.");
+    }
+  }
   const existing = await fundingModel.findBySessionId(session.id);
   if (existing) return existing;
   const user = await userModel.findAppUserByEmail(email);
@@ -29,12 +37,13 @@ async function recordFromSession(session) {
 }
 
 async function listContributions({ skip, limit }) {
-  const [total, rows, totalFunding] = await Promise.all([
+  const [total, rows, totals] = await Promise.all([
     fundingModel.countPaid(),
     fundingModel.findPaid({ sort: { fundedAt: -1 }, skip, limit }),
-    fundingModel.totalPaid(),
+    fundingModel.totalsByCurrency(),
   ]);
-  return { contributions: rows, total, totalFunding };
+  // totalFunding kept (USD legacy total) for older clients; `totals` is authoritative.
+  return { contributions: rows, total, totalFunding: totals.usd, totals };
 }
 
 async function createCheckout(user, body) {
@@ -44,11 +53,13 @@ async function createCheckout(user, body) {
   const origin = clientOrigin();
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
-    line_items: [{ price_data: { currency: "usd", unit_amount: value.amount * 100, product_data: { name: "RoktoSetu Contribution" } }, quantity: 1 }],
+    // BDT charge: Stripe minor units are poisha (100 per taka), so
+    // 500 BDT -> unit_amount 50000. No USD conversion anywhere in the flow.
+    line_items: [{ price_data: { currency: "bdt", unit_amount: Math.round(value.amount) * 100, product_data: { name: "RoktoSetu Contribution" } }, quantity: 1 }],
     customer_email: user.email,
     success_url: `${origin}${value.returnTo}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}${value.returnTo}?payment=cancelled`,
-    metadata: { purpose: "funding", userEmail: user.email, userName: user.name || "", amount: String(value.amount) },
+    metadata: { purpose: "funding", userEmail: user.email, userName: user.name || "", amount: String(value.amount), currency: "bdt" },
   });
   return { url: session.url, sessionId: session.id };
 }

@@ -26,4 +26,19 @@ async function totalPaid() {
   return rows[0]?.total || 0;
 }
 
-module.exports = { findBySessionId, create, countPaid, findPaid, aggregate, totalPaid };
+// Per-currency paid totals. Documents without a currency field are legacy
+// USD records and are grouped as usd; currencies are never summed together.
+async function totalsByCurrency() {
+  const rows = await aggregate([
+    { $match: { paymentStatus: "paid" } },
+    { $group: { _id: { $ifNull: ["$currency", "usd"] }, total: { $sum: "$amount" } } },
+  ]);
+  const totals = { usd: 0, bdt: 0 };
+  for (const row of rows) {
+    const key = String(row._id || "usd").toLowerCase();
+    if (key in totals) totals[key] = row.total || 0;
+  }
+  return totals;
+}
+
+module.exports = { findBySessionId, create, countPaid, findPaid, aggregate, totalPaid, totalsByCurrency };

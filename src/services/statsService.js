@@ -19,7 +19,7 @@ async function dashboardStats(user) {
     donationModel.count({ status: "inprogress" }),
     donationModel.count({ status: "done" }),
     donationModel.count({ status: "canceled" }),
-    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
+    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: { $ifNull: ["$currency", "usd"] }, total: { $sum: "$amount" } } }]),
     fundingModel.countPaid(),
     donationModel.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     donationModel.count({ requesterEmail: user.email }),
@@ -31,9 +31,15 @@ async function dashboardStats(user) {
   ]);
   const myByStatus = { pending: 0, inprogress: 0, done: 0, canceled: 0 };
   for (const row of myByStatusAgg) if (row._id in myByStatus) myByStatus[row._id] = row.count;
+  const fundingByCurrency = { usd: 0, bdt: 0 };
+  for (const row of fundingAgg) {
+    const key = String(row._id || "usd").toLowerCase();
+    if (key in fundingByCurrency) fundingByCurrency[key] = row.total || 0;
+  }
   return {
     totalUsers, totalDonors, activeDonors, blockedUsers, totalRequests,
-    totalFunding: fundingAgg[0]?.total || 0, fundingCount,
+    totalFunding: fundingByCurrency.usd, totalFundingBdt: fundingByCurrency.bdt,
+    totalFundingUsd: fundingByCurrency.usd, fundingCount,
     pending, inprogress, done, canceled, myRequests: mine, myByStatus, byStatus,
     myAcceptedInProgress,
   };
@@ -44,13 +50,19 @@ async function publicStats() {
     userModel.countUsers({ role: "donor", status: { $ne: "blocked" }, isDisabled: { $ne: true } }),
     donationModel.count({}),
     donationModel.count({ status: "pending" }),
-    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
+    fundingModel.aggregate([{ $match: { paymentStatus: "paid" } }, { $group: { _id: { $ifNull: ["$currency", "usd"] }, total: { $sum: "$amount" } } }]),
   ]);
+  const fundingByCurrency = { usd: 0, bdt: 0 };
+  for (const row of fundingAgg) {
+    const key = String(row._id || "usd").toLowerCase();
+    if (key in fundingByCurrency) fundingByCurrency[key] = row.total || 0;
+  }
   return {
     totalDonors: donors,
     totalRequests: requests,
     pendingRequests: pending,
-    totalFunding: fundingAgg[0]?.total || 0,
+    totalFunding: fundingByCurrency.usd, totalFundingBdt: fundingByCurrency.bdt,
+    totalFundingUsd: fundingByCurrency.usd,
   };
 }
 

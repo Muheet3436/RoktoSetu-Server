@@ -1,7 +1,7 @@
 function validateCheckoutBody(body = {}) {
   const amount = Number(body?.amount);
   if (!Number.isFinite(amount) || amount < 1 || amount > 10000 || !Number.isInteger(amount)) {
-    return { error: "Amount must be a whole number between 1 and 10000 USD." };
+    return { error: "Amount must be a whole number between 1 and 10000 BDT." };
   }
   const returnTo = body?.returnTo === "/dashboard/funding" ? "/dashboard/funding" : "/funding";
   return { value: { amount, returnTo } };

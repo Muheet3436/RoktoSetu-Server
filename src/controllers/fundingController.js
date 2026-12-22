@@ -18,10 +18,10 @@ async function webhook(req, res) {
 async function list(req, res) {
   try {
     const { page, limit, skip } = parsePagination(req.query);
-    const { contributions, total, totalFunding } = await fundingService.listContributions({ skip, limit });
+    const { contributions, total, totalFunding, totals } = await fundingService.listContributions({ skip, limit });
     ok(res, {
       contributions: contributions.map((r) => ({ _id: r._id, contributorName: r.contributorName, amount: r.amount, currency: r.currency, fundedAt: r.fundedAt, createdAt: r.createdAt })),
-      total, page, limit, pages: Math.max(1, Math.ceil(total / limit)), totalFunding,
+      total, page, limit, pages: Math.max(1, Math.ceil(total / limit)), totalFunding, totals,
     });
   } catch (e) {
     sendError(res, e, "Failed to fetch funding records.");
