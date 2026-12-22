@@ -1,4 +1,5 @@
 const donationModel = require("../models/donationModel");
+const userModel = require("../models/userModel");
 const { isValidId } = require("../validators/common");
 const {
   validateDonationBody, validateDonationUpdateBody, validateStatusUpdate, validateBloodGroupFilter,
@@ -6,6 +7,20 @@ const {
 const { ApiError, DONATION_STATUSES } = require("../utils");
 
 const isManager = (user) => ["admin", "volunteer"].includes(user.role);
+
+const VALID_ROLES = ["donor", "volunteer", "admin"];
+
+// The requester's ACTUAL role from the database (never client-supplied).
+// App profiles (`users`) are authoritative, but legacy accounts may only
+// have a role on their BetterAuth record (`user`) — fall back to that so
+// donor detection does not silently fail for them.
+async function resolveUserRole(email) {
+  if (!email) return null;
+  const appUser = await userModel.findAppUserByEmail(email).catch(() => null);
+  if (appUser && VALID_ROLES.includes(appUser.role)) return appUser.role;
+  const baUser = await userModel.findBaUserByEmail(email).catch(() => null);
+  return baUser && VALID_ROLES.includes(baUser.role) ? baUser.role : null;
+}
 
 // Donor display enrichment (listing/detail consistency): fill a missing
 // donorName from the assigned donor's user record when only donorEmail was
@@ -55,6 +70,9 @@ async function listPublic(query, { skip, limit }) {
 }
 
 async function createRequest(user, body) {
+  // Assignment 10 §4.3: volunteers view/filter and update status only —
+  // they may not create requests (enforced here, not just in the UI).
+  if (user.role === "volunteer") throw new ApiError(403, "Volunteers cannot create donation requests.");
   const { value, error } = validateDonationBody(body);
   if (error) throw new ApiError(400, error);
 
@@ -155,7 +173,12 @@ async function getRequest(user, id) {
   const allowed = user.role === "admin" || user.role === "volunteer" ||
     request.requesterEmail === user.email || request.donorEmail === user.email || request.status === "pending";
   if (!allowed) throw new ApiError(403, "Access denied.");
-  return withDonorNames(request);
+  const enriched = await withDonorNames(request);
+  // Expose the requester's current role so the UI can apply the admin-donate
+  // rule (admins may donate only to donor-created requests) — the backend
+  // re-verifies it in acceptRequest regardless.
+  const requesterRole = await resolveUserRole(request.requesterEmail);
+  return { ...enriched, requesterRole };
 }
 
 async function updateRequest(user, id, body) {
@@ -183,13 +206,23 @@ async function deleteRequest(user, id) {
 }
 
 // Atomic pending -> inprogress (prevents duplicate/conflicting donations).
+// Actors: registered donors (any pending request but their own), plus admins
+// donating to requests created by registered donors only. The donor identity
+// saved always comes from the authenticated DB user (`user`), never input.
 async function acceptRequest(user, id) {
   if (!isValidId(id)) throw new ApiError(400, "Invalid request ID.");
-  if (user.role !== "donor") throw new ApiError(403, "Only donors can accept a donation request.");
+  const isAdmin = user.role === "admin";
+  if (!isAdmin && user.role !== "donor") throw new ApiError(403, "Only donors or an admin can accept a donation request.");
   const requestId = donationModel.toObjectId(id);
   const existing = await donationModel.findById(requestId);
   if (!existing) throw new ApiError(404, "Donation request not found.");
   if (existing.requesterEmail === user.email) throw new ApiError(403, "You cannot accept your own donation request.");
+  if (isAdmin) {
+    const requesterRole = await resolveUserRole(existing.requesterEmail);
+    if (requesterRole !== "donor") {
+      throw new ApiError(403, "Admins can donate only to requests created by registered donors.");
+    }
+  }
   if (existing.status !== "pending") {
     throw new ApiError(409, "This request has already been accepted or is no longer pending.");
   }
